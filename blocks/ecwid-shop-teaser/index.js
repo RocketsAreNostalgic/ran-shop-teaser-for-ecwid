@@ -228,12 +228,9 @@ const PRODUCT_GRID_ICON = el(
 		xmlns: 'http://www.w3.org/2000/svg',
 	},
 	el('path', {
-		d: 'M5.5 4h13l1.5 4.5H4L5.5 4Z',
+		d: 'M8 2.5H16L20 6.5V21.5H4V6.5ZM12 5.6A2 2 0 1 0 12 9.6A2 2 0 1 0 12 5.6Z',
 		fill: 'currentColor',
-	}),
-	el('path', {
-		d: 'M5 10h4v4H5v-4Zm5 0h4v4h-4v-4Zm5 0h4v4h-4v-4ZM5 15h4v5H5v-5Zm5 0h4v5h-4v-5Zm5 0h4v5h-4v-5Z',
-		fill: 'currentColor',
+		fillRule: 'evenodd',
 	})
 );
 const TOOLS_PANEL_DROPDOWN_MENU_PROPS = {
