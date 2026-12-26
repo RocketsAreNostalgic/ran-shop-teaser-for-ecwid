@@ -14,7 +14,7 @@ The banner and icon are part of a set for RAN plugins, numbered by volume. This 
 
 The artwork is our own, including the price tag and the four products. It uses nothing from Ecwid or Lightspeed's branding. The block uses the same price tag as its icon in the editor.
 
-The screenshots show a made-up museum. Its shop's product photos are of paintings and prints in the public domain. Their captions are in `readme.txt`, under **Screenshots**, in the same order.
+The screenshots show a made-up museum. Its shop's product photos are of paintings and prints in the public domain. The screenshots' captions are in `readme.txt`, under **Screenshots**, in the same order.
 
 These files go in the directory's SVN `assets/` folder. Never copy them into the plugin ZIP.
 
