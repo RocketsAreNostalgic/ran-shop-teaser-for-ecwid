@@ -8,7 +8,7 @@ Requires PHP: 8.0
 Stable tag: 1.3.2
 <!-- x-release-please-end: -->
 License: GPLv2 or later
-License URI: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
 Show a few products from your Ecwid shop on any page or post. Pick a category, and names, photos and prices come straight from your shop.
 
@@ -104,6 +104,10 @@ This plugin gets your products from Ecwid by Lightspeed.
 You may need to mention this in your privacy policy. See Ecwid's [terms of service](https://www.ecwid.com/terms-of-service) and [privacy policy](https://www.ecwid.com/privacy-policy).
 
 This plugin is made by [Rockets Are Nostalgic](https://rocketsarenostalgic.com/). It isn't affiliated with Ecwid or Lightspeed. We also make [other WordPress plugins](https://wordpress.org/plugins/author/rocketsarenostalgic/).
+
+== Source code ==
+
+The block's script is minified. Its [readable source](https://github.com/RocketsAreNostalgic/ran-shop-teaser-for-ecwid/tree/main/blocks) and [build command](https://github.com/RocketsAreNostalgic/ran-shop-teaser-for-ecwid/blob/main/QUALITY.md) are on GitHub.
 
 == Screenshots ==
 
