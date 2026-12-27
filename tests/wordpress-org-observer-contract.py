@@ -441,9 +441,10 @@ exit 1
     qualified = tmp / "qualified"
     write(qualified / "ran-shop-teaser-for-ecwid.php", plugin)
     artwork = "qualified listing artwork\n"
-    write(deploy_root / "wordpress-org/assets/icon.svg", artwork)
     qualified_assets = tmp / "qualified-assets"
-    write(qualified_assets / "icon.svg", artwork)
+    for picture in ("banner.png", "icon.svg", "screenshot-1.jpg"):
+        write(deploy_root / "wordpress-org/assets" / picture, artwork)
+        write(qualified_assets / picture, artwork)
     mock_command(
         bindir / "svn",
         """
@@ -486,6 +487,10 @@ case "$1" in
       printf '!       %s\n' "$2/old-icon.svg"
     fi ;;
   add) : ;;
+  propset)
+    for picture in "${@:4}"; do
+      printf '%s %s %s\n' "$2" "$3" "$(basename "$picture")" >> "$MOCK_SVN_TYPES"
+    done ;;
   rm) printf '%s\n' "$*" > "$MOCK_SVN_RM_ARGS" ;;
   commit) printf '%s\n' "${MOCK_COMMIT_OUTPUT:-Committed revision 371.}" ;;
   copy) printf '%s\n' "$*" > "$MOCK_COPY_ARGS" ;;
@@ -516,6 +521,7 @@ cp -a "$source/." "$target"
         MOCK_TRUNK_VERSION="",
         MOCK_COPY_ARGS=str(tmp / "svn-copy-args"),
         MOCK_SVN_RM_ARGS=str(tmp / "svn-rm-args"),
+        MOCK_SVN_TYPES=str(tmp / "svn-types"),
         WORDPRESS_ORG_USERNAME="fixture",
         WORDPRESS_ORG_PASSWORD="fixture",
     )
@@ -593,6 +599,12 @@ cp -a "$source/." "$target"
     synced = dict(new_deploy, MOCK_OLD_ASSET="true")
     execute(sync_command, deploy_root, synced)
     assert "old-icon.svg" in Path(synced["MOCK_SVN_RM_ARGS"]).read_text()
+    # WordPress.org shows a picture only when it has the right type.
+    assert sorted(Path(synced["MOCK_SVN_TYPES"]).read_text().splitlines()) == [
+        "svn:mime-type image/jpeg screenshot-1.jpg",
+        "svn:mime-type image/png banner.png",
+        "svn:mime-type image/svg+xml icon.svg",
+    ]
     asset_export_args = Path(new_deploy["MOCK_ASSET_EXPORT_ARGS"]).read_text()
     assert "https://plugins.svn.wordpress.org/ecwid-fixture/assets@371" in asset_export_args
     Path(new_deploy["MOCK_COPY_ARGS"]).unlink()
