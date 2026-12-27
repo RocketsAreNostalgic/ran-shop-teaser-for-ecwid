@@ -1,3 +1,5 @@
+![RAN Shop Teaser for Ecwid. Your Ecwid products on any page or post.](https://raw.githubusercontent.com/RocketsAreNostalgic/ran-shop-teaser-for-ecwid/main/wordpress-org/assets/banner-1544x500.png)
+
 # RAN Shop Teaser for Ecwid
 
 **Overview** · Rockets Are Nostalgic
