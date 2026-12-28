@@ -39,22 +39,24 @@ In version 1.4.0, the plugin's folder and its block have new names. WordPress in
     wp search-replace 'wp:ran/ecwid-shop-teaser' 'wp:ran/shop-teaser-for-ecwid' --dry-run
     ```
 
-3. Install and activate the new version. Leave the old one active for now, so your products stay on the page.
-4. Change the name in your posts, pages, patterns, templates and widgets:
+3. If your site has code or CSS for the block, add the new names next to the old ones, so both versions work:
+
+    - **Filters:** `ran_ecwid_shop_teaser_` is now `ran_shop_teaser_for_ecwid_`. The one that ended in `static_fallback_products` now ends in `backup_products`.
+    - **CSS classes and variables:** `ran-ecwid-shop-teaser` is now `ran-shop-teaser-for-ecwid`.
+    - **Block name:** `ran/ecwid-shop-teaser` is now `ran/shop-teaser-for-ecwid`. This matters if your code lists the blocks people can use.
+
+4. Install and activate the new version. Leave the old one active for now, so your products stay on the page.
+5. Change the name in your posts, pages, patterns, templates and widgets. If your theme's own files use the block, change it there too:
 
     ```sh
     wp search-replace 'wp:ran/ecwid-shop-teaser' 'wp:ran/shop-teaser-for-ecwid'
     ```
 
-5. Deactivate and delete the old version, **RAN Ecwid Shop Teaser**.
-6. Run `wp cache flush`, then clear your page cache if you have one.
+6. Deactivate and delete the old version, **RAN Ecwid Shop Teaser**.
+7. Remove the old names from your code and CSS.
+8. Run `wp cache flush`, then clear your page cache if you have one.
 
-On multisite, add `--network` to both `search-replace` commands. If your theme's own files use the block, change the name there too.
-
-If your site has code or CSS for the block, update it before step 4:
-
-- **Filters:** `ran_ecwid_shop_teaser_` is now `ran_shop_teaser_for_ecwid_`. The one that ended in `static_fallback_products` now ends in `backup_products`.
-- **CSS classes and variables:** `ran-ecwid-shop-teaser` is now `ran-shop-teaser-for-ecwid`.
+On multisite, add `--network` to both `search-replace` commands.
 
 ## Use
 
