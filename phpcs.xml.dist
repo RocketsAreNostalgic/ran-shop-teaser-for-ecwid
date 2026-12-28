@@ -30,8 +30,8 @@
 	<rule ref="WordPress.NamingConventions.PrefixAllGlobals">
 		<properties>
 			<property name="prefixes" type="array">
-				<element value="ran_ecwid" />
-				<element value="RAN\EcwidShopTeaser" />
+				<element value="ran_shop_teaser_for_ecwid" />
+				<element value="RAN\ShopTeaserForEcwid" />
 			</property>
 		</properties>
 	</rule>

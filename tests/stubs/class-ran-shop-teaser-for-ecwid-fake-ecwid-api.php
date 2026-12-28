@@ -2,13 +2,13 @@
 /**
  * Stand-in for the official Ecwid plugin's API class.
  *
- * @package RAN_Ecwid_Shop_Teaser
+ * @package RAN_Shop_Teaser_For_Ecwid
  */
 
 /**
  * Returns a controlled result in place of the Ecwid plugin's product search.
  */
-class RAN_Ecwid_Shop_Teaser_Fake_Ecwid_Api {
+class RAN_Shop_Teaser_For_Ecwid_Fake_Ecwid_Api {
 	/**
 	 * Result of the next search. The Ecwid plugin returns false when it fails.
 	 *

@@ -84,7 +84,7 @@ It should. It works in the block editor, and doesn't need a block theme.
 
 = Can I use it without the Ecwid plugin? =
 
-Yes, with some code. A developer can supply your store ID and API token with the `ran_ecwid_shop_teaser_store_id` and `ran_ecwid_shop_teaser_token` filters.
+Yes, with some code. A developer can supply your store ID and API token with the `ran_shop_teaser_for_ecwid_store_id` and `ran_shop_teaser_for_ecwid_token` filters.
 
 = Does it work on multisite? =
 

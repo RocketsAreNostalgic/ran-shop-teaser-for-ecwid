@@ -85,7 +85,7 @@ jobs:
 
                   version="$(sed -n 's/^[[:space:]]*\*[[:space:]]*Version:[[:space:]]*\([^[:space:]]*\).*$/\1/p' ran-shop-teaser-for-ecwid.php)"
                   test -n "$version"
-                  grep -Fq "define( 'RAN_ECWID_SHOP_TEASER_VERSION', '${version}' );" ran-shop-teaser-for-ecwid.php
+                  grep -Fq "define( 'RAN_SHOP_TEASER_FOR_ECWID_VERSION', '${version}' );" ran-shop-teaser-for-ecwid.php
                   grep -Fxq "Stable tag: ${version}" readme.txt
                   test "$(jq -er '.version' package.json)" = "$version"
                   test "$(jq -er '."."' .release-please-manifest.json)" = "$version"
@@ -273,7 +273,7 @@ jobs:
                   wp_version='${{ matrix.wordpress }}'
                   wp core download --path="$fresh_root" --version="$wp_version"
                   test "$(wp core version --path="$fresh_root")" = "$wp_version"
-                  wp config create --path="$fresh_root" --dbname=ran_ecwid_shop_teaser_release --dbuser=root --dbpass=root --dbhost=127.0.0.1:3306 --skip-check
+                  wp config create --path="$fresh_root" --dbname=ran_shop_teaser_for_ecwid_release --dbuser=root --dbpass=root --dbhost=127.0.0.1:3306 --skip-check
                   wp db create --path="$fresh_root"
                   wp core install --path="$fresh_root" --url=http://localhost --title='RAN release test' --admin_user=admin --admin_password=release-test-password --admin_email=admin@example.test
                   wp plugin install "$archive_path" --path="$fresh_root" --activate

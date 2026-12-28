@@ -1,8 +1,8 @@
 <?php
 /**
- * Template that WordPress includes to render the ran/ecwid-shop-teaser block.
+ * Template that WordPress includes to render the ran/shop-teaser-for-ecwid block.
  *
- * @package RAN_Ecwid_Shop_Teaser
+ * @package RAN_Shop_Teaser_For_Ecwid
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -16,4 +16,4 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 
 // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- The renderer escapes dynamic values and returns complete block markup.
-echo \RAN\EcwidShopTeaser\Commerce\Rendering\EcwidProductGrid::render( $attributes );
+echo \RAN\ShopTeaserForEcwid\Commerce\Rendering\EcwidProductGrid::render( $attributes );

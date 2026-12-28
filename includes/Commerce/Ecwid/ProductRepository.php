@@ -2,10 +2,10 @@
 /**
  * Products for the block, and what to show when Ecwid can't be reached.
  *
- * @package RAN_Ecwid_Shop_Teaser
+ * @package RAN_Shop_Teaser_For_Ecwid
  */
 
-namespace RAN\EcwidShopTeaser\Commerce\Ecwid;
+namespace RAN\ShopTeaserForEcwid\Commerce\Ecwid;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -158,7 +158,7 @@ final class ProductRepository {
 	}
 
 	/**
-	 * Return the products from Ecwid's answer, or any from the fallback filter when there are none to show.
+	 * Return the products from Ecwid's answer, or any from the backup filter when there are none to show.
 	 *
 	 * @param array<int,ProductCard>                                           $products Product cards.
 	 * @param string                                                           $source Where the answer came from.
@@ -171,8 +171,8 @@ final class ProductRepository {
 
 		if ( empty( $products ) ) {
 			$message  = __( 'This category has no products to show. Products need a photo, must be turned on in Ecwid, and must be in stock unless you show unavailable products.', 'ran-shop-teaser-for-ecwid' );
-			$products = $this->static_fallback_products( $query, $attributes, 'empty' );
-			$source   = empty( $products ) ? $source : 'filter-fallback';
+			$products = $this->backup_products( $query, $attributes, 'empty' );
+			$source   = empty( $products ) ? $source : 'backup-products';
 		}
 
 		return array(
@@ -208,7 +208,7 @@ final class ProductRepository {
 		 * @param array<string,mixed> $query Normalized query.
 		 * @param array<string,mixed> $attributes Block attributes.
 		 */
-		$filtered_query = apply_filters( 'ran_ecwid_shop_teaser_query_args', $query, $attributes );
+		$filtered_query = apply_filters( 'ran_shop_teaser_for_ecwid_query_args', $query, $attributes );
 
 		if ( ! is_array( $filtered_query ) ) {
 			return $query;
@@ -246,7 +246,7 @@ final class ProductRepository {
 		}
 
 		// Without credentials for direct requests, the Ecwid plugin is the only source.
-		if ( 'ran_ecwid_shop_teaser_missing_credentials' === $result->get_error_code() && $this->has_every_product( $plugin_result ) ) {
+		if ( 'ran_shop_teaser_for_ecwid_missing_credentials' === $result->get_error_code() && $this->has_every_product( $plugin_result ) ) {
 			return array();
 		}
 
@@ -279,7 +279,7 @@ final class ProductRepository {
 		$status_code = is_array( $data ) && isset( $data['status'] ) ? absint( $data['status'] ) : 0;
 		$message     = $error->get_error_message();
 
-		if ( 'ran_ecwid_shop_teaser_missing_credentials' === $error->get_error_code() ) {
+		if ( 'ran_shop_teaser_for_ecwid_missing_credentials' === $error->get_error_code() ) {
 			return $message;
 		}
 
@@ -412,7 +412,7 @@ final class ProductRepository {
 		 * @param object              $product Raw Ecwid product object.
 		 * @param array<string,mixed> $query Normalized query.
 		 */
-		$url = apply_filters( 'ran_ecwid_shop_teaser_product_url', $url, $id, $product, $query );
+		$url = apply_filters( 'ran_shop_teaser_for_ecwid_product_url', $url, $id, $product, $query );
 		$url = is_string( $url ) ? esc_url_raw( $url ) : '';
 
 		if ( '' === $url || '' === $image_url ) {
@@ -440,7 +440,7 @@ final class ProductRepository {
 		 * @param object              $product Raw Ecwid product object.
 		 * @param array<string,mixed> $query Normalized query.
 		 */
-		$card = apply_filters( 'ran_ecwid_shop_teaser_product_card', $card, $product, $query );
+		$card = apply_filters( 'ran_shop_teaser_for_ecwid_product_card', $card, $product, $query );
 
 		return $this->normalize_product_card( $card );
 	}
@@ -491,7 +491,7 @@ final class ProductRepository {
 	}
 
 	/**
-	 * Choose what to show when Ecwid fails: the last good products, then any from the fallback filter.
+	 * Choose what to show when Ecwid fails: the last good products, then any from the backup filter.
 	 *
 	 * @param array{store_id:int,category:int,limit:int,show_unavailable:bool} $query Normalized query.
 	 * @param string                                                           $message Reason for the failure, for editors.
@@ -509,11 +509,11 @@ final class ProductRepository {
 			);
 		}
 
-		$fallback_products = $this->static_fallback_products( $query, $attributes, 'unavailable' );
+		$backup_products = $this->backup_products( $query, $attributes, 'unavailable' );
 
 		return array(
-			'products' => $fallback_products,
-			'source'   => empty( $fallback_products ) ? 'fallback-empty' : 'filter-fallback',
+			'products' => $backup_products,
+			'source'   => empty( $backup_products ) ? 'fallback-empty' : 'backup-products',
 			'message'  => $message,
 		);
 	}
@@ -528,21 +528,21 @@ final class ProductRepository {
 	 * @param string                                                           $reason Why they're needed: `unavailable` or `empty`.
 	 * @return list<ProductCard>
 	 */
-	private function static_fallback_products( array $query, $attributes, string $reason ): array {
+	private function backup_products( array $query, $attributes, string $reason ): array {
 		/**
-		 * Filters fallback products used when the grid would otherwise be empty.
+		 * Filters backup products used when the grid would otherwise be empty.
 		 *
 		 * Generic plugin runtime provides no site-specific products. Themes or
 		 * companion plugins can return product-card arrays with id, name, price,
 		 * image_url, image_alt, url, enabled, and in_stock keys.
 		 *
-		 * @param array<int,array<string,mixed>> $products Fallback products.
+		 * @param array<int,array<string,mixed>> $products Backup products.
 		 * @param array<string,mixed>            $query Normalized query.
 		 * @param array<string,mixed>            $attributes Block attributes.
 		 * @param string                         $reason `unavailable` when Ecwid can't be reached and nothing is saved,
 		 *                                               or `empty` when the category has no products to show.
 		 */
-		$products = apply_filters( 'ran_ecwid_shop_teaser_static_fallback_products', array(), $query, $attributes, $reason );
+		$products = apply_filters( 'ran_shop_teaser_for_ecwid_backup_products', array(), $query, $attributes, $reason );
 
 		return array_slice( $this->normalize_product_cards( $products ), 0, $query['limit'] );
 	}
@@ -618,7 +618,7 @@ final class ProductRepository {
 	 * @return string
 	 */
 	private function fresh_cache_key( array $query ): string {
-		return 'ran_ecwid_shop_teaser_fresh_' . md5( wp_json_encode( $query ) );
+		return 'ran_shop_teaser_for_ecwid_fresh_' . md5( wp_json_encode( $query ) );
 	}
 
 	/**
@@ -628,7 +628,7 @@ final class ProductRepository {
 	 * @return string
 	 */
 	private function last_good_cache_key( array $query ): string {
-		return 'ran_ecwid_shop_teaser_last_' . md5( wp_json_encode( array( $query['store_id'], $query['category'], $query['limit'], $query['show_unavailable'] ) ) );
+		return 'ran_shop_teaser_for_ecwid_last_' . md5( wp_json_encode( array( $query['store_id'], $query['category'], $query['limit'], $query['show_unavailable'] ) ) );
 	}
 
 	/**
@@ -638,6 +638,6 @@ final class ProductRepository {
 	 * @return string
 	 */
 	private function negative_cache_key( array $query ): string {
-		return 'ran_ecwid_shop_teaser_fail_' . md5( wp_json_encode( $query ) );
+		return 'ran_shop_teaser_for_ecwid_fail_' . md5( wp_json_encode( $query ) );
 	}
 }

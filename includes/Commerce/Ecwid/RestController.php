@@ -2,10 +2,10 @@
 /**
  * REST routes used by the block in the editor.
  *
- * @package RAN_Ecwid_Shop_Teaser
+ * @package RAN_Shop_Teaser_For_Ecwid
  */
 
-namespace RAN\EcwidShopTeaser\Commerce\Ecwid;
+namespace RAN\ShopTeaserForEcwid\Commerce\Ecwid;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -20,7 +20,7 @@ final class RestController {
 	 *
 	 * @var string
 	 */
-	const REST_NAMESPACE = 'ran-ecwid-shop-teaser/v1';
+	const REST_NAMESPACE = 'ran-shop-teaser-for-ecwid/v1';
 
 	/**
 	 * Register the editor's preview, refresh and category routes.
@@ -30,7 +30,7 @@ final class RestController {
 	public static function register(): void {
 		register_rest_route(
 			self::REST_NAMESPACE,
-			'/ecwid-shop-teaser/preview',
+			'/preview',
 			array(
 				'methods'             => \WP_REST_Server::CREATABLE,
 				'callback'            => array( self::class, 'preview_product_grid' ),
@@ -41,7 +41,7 @@ final class RestController {
 
 		register_rest_route(
 			self::REST_NAMESPACE,
-			'/ecwid-shop-teaser/refresh',
+			'/refresh',
 			array(
 				'methods'             => \WP_REST_Server::CREATABLE,
 				'callback'            => array( self::class, 'refresh_product_grid' ),
@@ -52,7 +52,7 @@ final class RestController {
 
 		register_rest_route(
 			self::REST_NAMESPACE,
-			'/ecwid-shop-teaser/categories',
+			'/categories',
 			array(
 				'methods'             => \WP_REST_Server::READABLE,
 				'callback'            => array( self::class, 'list_categories' ),
@@ -165,7 +165,7 @@ final class RestController {
 	 * @return \WP_REST_Response
 	 */
 	private static function response_from_result( array $result ): \WP_REST_Response {
-		if ( 'filter-fallback' === $result['source'] ) {
+		if ( 'backup-products' === $result['source'] ) {
 			$result['message'] .= ' ' . __( 'The products below are backups, supplied by code on your site.', 'ran-shop-teaser-for-ecwid' );
 		}
 

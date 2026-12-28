@@ -52,7 +52,7 @@ import './style.css';
 const UnitControl = BlockEditorUnitControl || ComponentsUnitControl;
 
 // Set by PHP. The refresh button and the category list are for people who can publish.
-const CAN_REFRESH = !!window.ranEcwidShopTeaser?.canRefresh;
+const CAN_REFRESH = !!window.ranShopTeaserForEcwid?.canRefresh;
 
 const HEADING_LEVEL_OPTIONS = ['2', '3', '4', '5', '6'].map(function (level) {
 	return {
@@ -978,67 +978,67 @@ function getPresentationStyle(attributes, editorSettings = {}) {
 	const blockGap = getBlockGapValue(attributes);
 
 	const styles = {
-		'--ran-ecwid-shop-teaser--image-aspect-ratio': getOptionValue(
+		'--ran-shop-teaser-for-ecwid--image-aspect-ratio': getOptionValue(
 			attributes.imageAspectRatio,
 			IMAGE_ASPECT_RATIO_OPTIONS,
 			'3 / 2'
 		),
-		'--ran-ecwid-shop-teaser--image-object-fit': getOptionValue(
+		'--ran-shop-teaser-for-ecwid--image-object-fit': getOptionValue(
 			attributes.imageFit,
 			IMAGE_FIT_OPTIONS,
 			'cover'
 		),
-		'--ran-ecwid-shop-teaser--image-border-radius':
+		'--ran-shop-teaser-for-ecwid--image-border-radius':
 			IMAGE_SHAPE_VALUES[imageShape],
-		'--ran-ecwid-shop-teaser--card-inline-size':
+		'--ran-shop-teaser-for-ecwid--card-inline-size':
 			getCardWidthValue(attributes),
-		'--ran-ecwid-shop-teaser--image-margin-inline': imageMarginInline,
-		'--ran-ecwid-shop-teaser--text-align': textAlign,
-		'--ran-ecwid-shop-teaser--title-font-size':
+		'--ran-shop-teaser-for-ecwid--image-margin-inline': imageMarginInline,
+		'--ran-shop-teaser-for-ecwid--text-align': textAlign,
+		'--ran-shop-teaser-for-ecwid--title-font-size':
 			getCustomPixelSize(attributes.titleCustomSize, 96) ||
 			titleSizeValues[titleSize] ||
 			getFontSizePresetCssValue(titleSize, '1.25rem'),
-		'--ran-ecwid-shop-teaser--title-font-style': getOptionValue(
+		'--ran-shop-teaser-for-ecwid--title-font-style': getOptionValue(
 			attributes.titleFontStyle,
 			FONT_STYLE_OPTIONS,
 			'normal'
 		),
-		'--ran-ecwid-shop-teaser--title-font-weight': getOptionValue(
+		'--ran-shop-teaser-for-ecwid--title-font-weight': getOptionValue(
 			attributes.titleFontWeight,
 			FONT_WEIGHT_OPTIONS,
 			'800'
 		),
-		'--ran-ecwid-shop-teaser--title-line-height': getLineHeightValue(
+		'--ran-shop-teaser-for-ecwid--title-line-height': getLineHeightValue(
 			attributes.titleLineHeight,
 			1.18
 		),
-		'--ran-ecwid-shop-teaser--title-text-transform': getOptionValue(
+		'--ran-shop-teaser-for-ecwid--title-text-transform': getOptionValue(
 			attributes.titleTransform,
 			TITLE_TRANSFORM_OPTIONS,
 			'uppercase'
 		),
-		'--ran-ecwid-shop-teaser--price-font-size':
+		'--ran-shop-teaser-for-ecwid--price-font-size':
 			getCustomPixelSize(attributes.priceCustomSize, 64) ||
 			priceSizeValues[priceSize] ||
 			getFontSizePresetCssValue(priceSize, '0.875rem'),
-		'--ran-ecwid-shop-teaser--price-font-style': getOptionValue(
+		'--ran-shop-teaser-for-ecwid--price-font-style': getOptionValue(
 			attributes.priceFontStyle,
 			FONT_STYLE_OPTIONS,
 			'normal'
 		),
-		'--ran-ecwid-shop-teaser--price-font-weight': getOptionValue(
+		'--ran-shop-teaser-for-ecwid--price-font-weight': getOptionValue(
 			attributes.priceFontWeight,
 			FONT_WEIGHT_OPTIONS,
 			'400'
 		),
-		'--ran-ecwid-shop-teaser--price-line-height': getLineHeightValue(
+		'--ran-shop-teaser-for-ecwid--price-line-height': getLineHeightValue(
 			attributes.priceLineHeight,
 			1.4
 		),
 	};
 
 	if (blockGap) {
-		styles['--ran-ecwid-shop-teaser--gap'] = blockGap;
+		styles['--ran-shop-teaser-for-ecwid--gap'] = blockGap;
 	} else if (
 		Number.isFinite(Number.parseFloat(attributes.gridGap)) &&
 		Math.abs(
@@ -1046,7 +1046,7 @@ function getPresentationStyle(attributes, editorSettings = {}) {
 				DEFAULT_PRESENTATION_ATTRIBUTES.gridGap
 		) > 0.0001
 	) {
-		styles['--ran-ecwid-shop-teaser--gap'] =
+		styles['--ran-shop-teaser-for-ecwid--gap'] =
 			getClampedNumber(
 				attributes.gridGap,
 				DEFAULT_PRESENTATION_ATTRIBUTES.gridGap,
@@ -1056,11 +1056,11 @@ function getPresentationStyle(attributes, editorSettings = {}) {
 	}
 
 	if (titleColor) {
-		styles['--ran-ecwid-shop-teaser--title-color'] = titleColor;
+		styles['--ran-shop-teaser-for-ecwid--title-color'] = titleColor;
 	}
 
 	if (priceColor) {
-		styles['--ran-ecwid-shop-teaser--price-color'] = priceColor;
+		styles['--ran-shop-teaser-for-ecwid--price-color'] = priceColor;
 	}
 
 	addBoxSpacingStyles(styles, attributes, 'padding', 'padding');
@@ -1085,7 +1085,7 @@ function EcwidProductGridEdit(props) {
 		fontSizes: settings[1],
 	};
 	const blockProps = useBlockProps({
-		className: 'ran-ecwid-shop-teaser-editor alignwide',
+		className: 'ran-shop-teaser-for-ecwid-editor alignwide',
 		style: getPresentationStyle(attributes, editorSettings),
 	});
 	const refreshingState = useState(false);
@@ -1177,7 +1177,7 @@ function EcwidProductGridEdit(props) {
 		setIsPreviewLoading(true);
 
 		apiFetch({
-			path: '/ran-ecwid-shop-teaser/v1/ecwid-shop-teaser/refresh',
+			path: '/ran-shop-teaser-for-ecwid/v1/refresh',
 			method: 'POST',
 			data: {
 				categoryId: attributes.categoryId,
@@ -1222,7 +1222,7 @@ function EcwidProductGridEdit(props) {
 			setPreviewMessage('');
 
 			apiFetch({
-				path: '/ran-ecwid-shop-teaser/v1/ecwid-shop-teaser/preview',
+				path: '/ran-shop-teaser-for-ecwid/v1/preview',
 				method: 'POST',
 				data: {
 					categoryId: attributes.categoryId,
@@ -1289,7 +1289,7 @@ function EcwidProductGridEdit(props) {
 				},
 				el(
 					'div',
-					{ className: 'ran-ecwid-shop-teaser-editor__category' },
+					{ className: 'ran-shop-teaser-for-ecwid-editor__category' },
 					el(CategoryControl, {
 						categoryId: attributes.categoryId,
 						onChange(value) {
@@ -1347,7 +1347,7 @@ function EcwidProductGridEdit(props) {
 						Button,
 						{
 							className:
-								'ran-ecwid-shop-teaser-editor__reset-button',
+								'ran-shop-teaser-for-ecwid-editor__reset-button',
 							variant: 'secondary',
 							disabled: !attributes.categoryId || isRefreshing,
 							isBusy: isRefreshing,
@@ -1396,7 +1396,7 @@ function EcwidProductGridEdit(props) {
 	);
 }
 
-registerBlockType('ran/ecwid-shop-teaser', {
+registerBlockType('ran/shop-teaser-for-ecwid', {
 	icon: PRODUCT_GRID_ICON,
 	edit: EcwidProductGridEdit,
 
@@ -1415,7 +1415,7 @@ let categoriesRequest = null;
 function loadCategories() {
 	if (!categoriesRequest) {
 		categoriesRequest = apiFetch({
-			path: '/ran-ecwid-shop-teaser/v1/ecwid-shop-teaser/categories',
+			path: '/ran-shop-teaser-for-ecwid/v1/categories',
 		}).catch(function (error) {
 			categoriesRequest = null;
 			throw error;
@@ -1448,7 +1448,8 @@ function CategoryControl(props) {
 			.catch(function (error) {
 				if (
 					isCurrent &&
-					error?.code === 'ran_ecwid_shop_teaser_missing_credentials'
+					error?.code ===
+						'ran_shop_teaser_for_ecwid_missing_credentials'
 				) {
 					setSetupMessage(error.message);
 				}
@@ -1573,14 +1574,14 @@ function ProductGridPreview(props) {
 		null,
 		el(
 			'div',
-			{ className: 'ran-ecwid-shop-teaser-editor__meta' },
+			{ className: 'ran-shop-teaser-for-ecwid-editor__meta' },
 			el('span', null, statusLabel),
 			el('span', null, countLabel)
 		),
 		message
 			? el(
 					'p',
-					{ className: 'ran-ecwid-shop-teaser-editor__message' },
+					{ className: 'ran-shop-teaser-for-ecwid-editor__message' },
 					message
 				)
 			: null,
@@ -1682,12 +1683,12 @@ function ImageFitControl(props) {
 function DisplayToggleControl(props) {
 	return el(
 		'div',
-		{ className: 'ran-ecwid-shop-teaser-editor__segmented-field' },
+		{ className: 'ran-shop-teaser-for-ecwid-editor__segmented-field' },
 		el(
 			'p',
 			{
 				className:
-					'components-base-control__label ran-ecwid-shop-teaser-editor__control-label',
+					'components-base-control__label ran-shop-teaser-for-ecwid-editor__control-label',
 			},
 			props.label
 		),
@@ -1744,7 +1745,7 @@ function DimensionsToolsPanel(props) {
 		},
 		el(
 			'div',
-			{ className: 'ran-ecwid-shop-teaser-editor__dimension-field' },
+			{ className: 'ran-shop-teaser-for-ecwid-editor__dimension-field' },
 			el(CardWidthControl, {
 				label: cardWidthLabel,
 				value: getCardWidthValue(attributes),
@@ -1767,7 +1768,7 @@ function DimensionsToolsPanel(props) {
 		),
 		el(
 			'div',
-			{ className: 'ran-ecwid-shop-teaser-editor__dimension-field' },
+			{ className: 'ran-shop-teaser-for-ecwid-editor__dimension-field' },
 			el(CardGapControl, {
 				label: cardGapLabel,
 				value: getLengthControlValue(
@@ -1800,7 +1801,7 @@ function DimensionsToolsPanel(props) {
 		),
 		el(
 			'div',
-			{ className: 'ran-ecwid-shop-teaser-editor__dimension-field' },
+			{ className: 'ran-shop-teaser-for-ecwid-editor__dimension-field' },
 			el(LinkedByDefaultBoxControl, {
 				__next40pxDefaultSize: true,
 				allowReset: false,
@@ -1832,7 +1833,7 @@ function DimensionsToolsPanel(props) {
 		),
 		el(
 			'div',
-			{ className: 'ran-ecwid-shop-teaser-editor__dimension-field' },
+			{ className: 'ran-shop-teaser-for-ecwid-editor__dimension-field' },
 			el(LinkedByDefaultBoxControl, {
 				__next40pxDefaultSize: true,
 				allowReset: false,
@@ -1864,11 +1865,11 @@ function DimensionsToolsPanel(props) {
 		),
 		el(
 			'div',
-			{ className: 'ran-ecwid-shop-teaser-editor__dimension-field' },
+			{ className: 'ran-shop-teaser-for-ecwid-editor__dimension-field' },
 			el(
 				Button,
 				{
-					className: 'ran-ecwid-shop-teaser-editor__reset-button',
+					className: 'ran-shop-teaser-for-ecwid-editor__reset-button',
 					variant: 'secondary',
 					onClick: props.onReset,
 				},
@@ -1889,7 +1890,7 @@ function DimensionsToolsPanel(props) {
  */
 function ImagesToolsPanel(props) {
 	const attributes = props.attributes;
-	const panelId = 'ran-ecwid-shop-teaser-images';
+	const panelId = 'ran-shop-teaser-for-ecwid-images';
 
 	return el(
 		ToolsPanel,
@@ -2020,11 +2021,14 @@ function CardWidthControl(props) {
 
 	return el(
 		'div',
-		{ className: 'ran-ecwid-shop-teaser-editor__range-unit-field' },
+		{ className: 'ran-shop-teaser-for-ecwid-editor__range-unit-field' },
 		el(FieldControlLabel, { label: props.label }),
 		el(
 			'div',
-			{ className: 'ran-ecwid-shop-teaser-editor__range-unit-control' },
+			{
+				className:
+					'ran-shop-teaser-for-ecwid-editor__range-unit-control',
+			},
 			el(UnitControl, {
 				__next40pxDefaultSize: true,
 				__unstableInputWidth: '88px',
@@ -2072,11 +2076,14 @@ function CardGapControl(props) {
 
 	return el(
 		'div',
-		{ className: 'ran-ecwid-shop-teaser-editor__range-unit-field' },
+		{ className: 'ran-shop-teaser-for-ecwid-editor__range-unit-field' },
 		el(FieldControlLabel, { label: props.label }),
 		el(
 			'div',
-			{ className: 'ran-ecwid-shop-teaser-editor__range-unit-control' },
+			{
+				className:
+					'ran-shop-teaser-for-ecwid-editor__range-unit-control',
+			},
 			el(UnitControl, {
 				__next40pxDefaultSize: true,
 				__unstableInputWidth: '88px',
@@ -2173,7 +2180,7 @@ function TypographyToolsPanel(props) {
 	const priceSizeOptions = getFontSizeOptions(priceFontSizePresets);
 	const titleSizeValues = getFontSizeValues(titleFontSizePresets);
 	const priceSizeValues = getFontSizeValues(priceFontSizePresets);
-	const panelId = 'ran-ecwid-shop-teaser-typography';
+	const panelId = 'ran-shop-teaser-for-ecwid-typography';
 
 	/**
 	 * Save a font size as a preset when it matches one, or as a custom size when it doesn't.
@@ -2619,12 +2626,12 @@ function TypographyToolsPanel(props) {
 function TextAlignmentControl(props) {
 	return el(
 		'div',
-		{ className: 'ran-ecwid-shop-teaser-editor__typography-field' },
+		{ className: 'ran-shop-teaser-for-ecwid-editor__typography-field' },
 		el(
 			'p',
 			{
 				className:
-					'components-base-control__label ran-ecwid-shop-teaser-editor__control-label',
+					'components-base-control__label ran-shop-teaser-for-ecwid-editor__control-label',
 			},
 			__('Text alignment', 'ran-shop-teaser-for-ecwid')
 		),
@@ -2646,7 +2653,7 @@ function TextAlignmentControl(props) {
 					label: el('span', {
 						'aria-hidden': 'true',
 						className:
-							'ran-ecwid-shop-teaser-editor__align-icon is-align-' +
+							'ran-shop-teaser-for-ecwid-editor__align-icon is-align-' +
 							option.value,
 					}),
 					value: option.value,
@@ -2669,10 +2676,10 @@ function TextAlignmentControl(props) {
 function ColorDropdownControl(props) {
 	return el(
 		'div',
-		{ className: 'ran-ecwid-shop-teaser-editor__typography-field' },
+		{ className: 'ran-shop-teaser-for-ecwid-editor__typography-field' },
 		el(Dropdown, {
-			className: 'ran-ecwid-shop-teaser-editor__color-dropdown',
-			contentClassName: 'ran-ecwid-shop-teaser-editor__color-popover',
+			className: 'ran-shop-teaser-for-ecwid-editor__color-dropdown',
+			contentClassName: 'ran-shop-teaser-for-ecwid-editor__color-popover',
 			popoverProps: {
 				placement: 'left-start',
 				offset: 36,
@@ -2684,7 +2691,7 @@ function ColorDropdownControl(props) {
 					{
 						'aria-expanded': dropdownProps.isOpen,
 						className:
-							'block-editor-panel-color-gradient-settings__dropdown ran-ecwid-shop-teaser-editor__color-button',
+							'block-editor-panel-color-gradient-settings__dropdown ran-shop-teaser-for-ecwid-editor__color-button',
 						onClick: dropdownProps.onToggle,
 					},
 					el(ColorIndicator, {
@@ -2725,7 +2732,7 @@ function ColorDropdownControl(props) {
 function TextCaseControl(props) {
 	return el(
 		'div',
-		{ className: 'ran-ecwid-shop-teaser-editor__typography-field' },
+		{ className: 'ran-shop-teaser-for-ecwid-editor__typography-field' },
 		el(
 			ToggleGroupControl,
 			{
@@ -2764,7 +2771,7 @@ function TextCaseControl(props) {
 function FontSizeControl(props) {
 	return el(
 		'div',
-		{ className: 'ran-ecwid-shop-teaser-editor__typography-field' },
+		{ className: 'ran-shop-teaser-for-ecwid-editor__typography-field' },
 		el(FieldControlLabel, { label: props.label }),
 		el(FontSizePicker, {
 			fontSizes: props.fontSizes,
@@ -2792,7 +2799,7 @@ function FontSizeControl(props) {
 function FontWeightControl(props) {
 	return el(
 		'div',
-		{ className: 'ran-ecwid-shop-teaser-editor__typography-field' },
+		{ className: 'ran-shop-teaser-for-ecwid-editor__typography-field' },
 		el(FieldControlLabel, { label: props.label }),
 		el(FontAppearanceControl, {
 			hasFontStyles: false,
@@ -2820,7 +2827,7 @@ function FontWeightControl(props) {
 function LineHeightField(props) {
 	return el(
 		'div',
-		{ className: 'ran-ecwid-shop-teaser-editor__typography-field' },
+		{ className: 'ran-shop-teaser-for-ecwid-editor__typography-field' },
 		el(FieldControlLabel, { label: props.label }),
 		el(LineHeightControl, {
 			__unstableInputWidth: 'auto',
@@ -2848,7 +2855,7 @@ function FieldControlLabel(props) {
 		'p',
 		{
 			className:
-				'components-base-control__label ran-ecwid-shop-teaser-editor__control-label',
+				'components-base-control__label ran-shop-teaser-for-ecwid-editor__control-label',
 		},
 		props.label
 	);
@@ -2888,20 +2895,20 @@ function ProductCardGrid(props) {
 	return el(
 		'div',
 		{
-			className: 'ran-ecwid-shop-teaser',
+			className: 'ran-shop-teaser-for-ecwid',
 			style: props.style,
 		},
 		props.products.map(function (product) {
 			return el(
 				'article',
 				{
-					className: 'ran-ecwid-shop-teaser-card',
+					className: 'ran-shop-teaser-for-ecwid-card',
 					key: product.id || product.url || product.name,
 				},
 				el(
 					'span',
 					{
-						className: 'ran-ecwid-shop-teaser-card__media',
+						className: 'ran-shop-teaser-for-ecwid-card__media',
 					},
 					el('img', {
 						src: product.image_url,
@@ -2912,7 +2919,7 @@ function ProductCardGrid(props) {
 				el(
 					'h' + props.headingLevel,
 					{
-						className: 'ran-ecwid-shop-teaser-card__title',
+						className: 'ran-shop-teaser-for-ecwid-card__title',
 					},
 					product.name
 				),
@@ -2920,7 +2927,8 @@ function ProductCardGrid(props) {
 					? el(
 							'p',
 							{
-								className: 'ran-ecwid-shop-teaser-card__price',
+								className:
+									'ran-shop-teaser-for-ecwid-card__price',
 							},
 							product.price
 						)
@@ -2944,7 +2952,8 @@ function SkeletonGrid(props) {
 	return el(
 		'div',
 		{
-			className: 'ran-ecwid-shop-teaser ran-ecwid-shop-teaser--skeleton',
+			className:
+				'ran-shop-teaser-for-ecwid ran-shop-teaser-for-ecwid--skeleton',
 			style: props.style,
 		},
 		items.map(function (_, index) {
@@ -2952,19 +2961,19 @@ function SkeletonGrid(props) {
 				'article',
 				{
 					className:
-						'ran-ecwid-shop-teaser-card ran-ecwid-shop-teaser-card--skeleton',
+						'ran-shop-teaser-for-ecwid-card ran-shop-teaser-for-ecwid-card--skeleton',
 					key: index,
 				},
 				el('span', {
-					className: 'ran-ecwid-shop-teaser-card__media',
+					className: 'ran-shop-teaser-for-ecwid-card__media',
 					'aria-hidden': 'true',
 				}),
 				el('span', {
-					className: 'ran-ecwid-shop-teaser-card__title',
+					className: 'ran-shop-teaser-for-ecwid-card__title',
 					'aria-hidden': 'true',
 				}),
 				el('span', {
-					className: 'ran-ecwid-shop-teaser-card__price',
+					className: 'ran-shop-teaser-for-ecwid-card__price',
 					'aria-hidden': 'true',
 				})
 			);

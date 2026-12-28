@@ -2,14 +2,14 @@
 /**
  * Category list tests.
  *
- * @package RAN_Ecwid_Shop_Teaser
+ * @package RAN_Shop_Teaser_For_Ecwid
  */
 
 /**
  * Checks the category list against a stand-in store, without contacting Ecwid.
  */
-class RAN_Ecwid_Shop_Teaser_Category_List_Test extends WP_UnitTestCase {
-	const ROUTE = '/ran-ecwid-shop-teaser/v1/ecwid-shop-teaser/categories';
+class RAN_Shop_Teaser_For_Ecwid_Category_List_Test extends WP_UnitTestCase {
+	const ROUTE = '/ran-shop-teaser-for-ecwid/v1/categories';
 
 	/**
 	 * Categories in the stand-in store, or null when Ecwid fails.
@@ -34,13 +34,13 @@ class RAN_Ecwid_Shop_Teaser_Category_List_Test extends WP_UnitTestCase {
 		parent::set_up();
 
 		add_filter(
-			'ran_ecwid_shop_teaser_store_id',
+			'ran_shop_teaser_for_ecwid_store_id',
 			static function () {
 				return 123;
 			}
 		);
 		add_filter(
-			'ran_ecwid_shop_teaser_token',
+			'ran_shop_teaser_for_ecwid_token',
 			static function () {
 				return 'test-token';
 			}
@@ -196,7 +196,7 @@ class RAN_Ecwid_Shop_Teaser_Category_List_Test extends WP_UnitTestCase {
 		$this->categories = array_fill( 0, 1001, array( 'id' => 1 ) );
 		$response         = $this->request_as( 'editor' );
 
-		$this->assertSame( 'ran_ecwid_shop_teaser_too_many_categories', $response->get_data()['code'] );
+		$this->assertSame( 'ran_shop_teaser_for_ecwid_too_many_categories', $response->get_data()['code'] );
 	}
 
 	/**
@@ -218,7 +218,7 @@ class RAN_Ecwid_Shop_Teaser_Category_List_Test extends WP_UnitTestCase {
 	 * @return void
 	 */
 	public function test_reports_an_unfinished_setup() {
-		add_filter( 'ran_ecwid_shop_teaser_token', '__return_empty_string', 20 );
+		add_filter( 'ran_shop_teaser_for_ecwid_token', '__return_empty_string', 20 );
 		$response = $this->request_as( 'editor' );
 
 		$this->assertSame( 409, $response->get_status() );

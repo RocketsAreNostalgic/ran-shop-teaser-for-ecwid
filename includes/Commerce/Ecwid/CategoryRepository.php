@@ -2,10 +2,10 @@
 /**
  * Ecwid category list for the block editor.
  *
- * @package RAN_Ecwid_Shop_Teaser
+ * @package RAN_Shop_Teaser_For_Ecwid
  */
 
-namespace RAN\EcwidShopTeaser\Commerce\Ecwid;
+namespace RAN\ShopTeaserForEcwid\Commerce\Ecwid;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -66,7 +66,7 @@ final class CategoryRepository {
 
 		for ( $page = 0; ; $page++ ) {
 			if ( self::MAX_PAGES <= $page ) {
-				return new \WP_Error( 'ran_ecwid_shop_teaser_too_many_categories', __( 'This shop has too many categories to list.', 'ran-shop-teaser-for-ecwid' ) );
+				return new \WP_Error( 'ran_shop_teaser_for_ecwid_too_many_categories', __( 'This shop has too many categories to list.', 'ran-shop-teaser-for-ecwid' ) );
 			}
 
 			$result = $this->client->get_categories(

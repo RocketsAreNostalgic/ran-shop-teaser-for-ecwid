@@ -1,0 +1,136 @@
+/* Equal columns, so a short last row keeps the width of the rows above it. */
+.ran-shop-teaser-for-ecwid {
+	box-sizing: border-box;
+	display: grid;
+	grid-template-columns: repeat(
+		auto-fit,
+		minmax(
+			min(
+				100%,
+				var(--ran-shop-teaser-for-ecwid--card-inline-size, 18rem)
+			),
+			1fr
+		)
+	);
+	gap: var(
+		--ran-shop-teaser-for-ecwid--gap,
+		var(--wp--style--block-gap, 1.5rem)
+	);
+	align-items: start;
+	inline-size: min(
+		100%,
+		var(
+			--ran-shop-teaser-for-ecwid--max-inline-size,
+			var(--wp--style--global--wide-size, 75rem)
+		)
+	);
+	max-inline-size: var(
+		--ran-shop-teaser-for-ecwid--max-inline-size,
+		var(--wp--style--global--wide-size, 75rem)
+	);
+	margin-block-start: var(--ran-shop-teaser-for-ecwid--margin-block-start, 0);
+	margin-inline: auto;
+}
+
+.ran-shop-teaser-for-ecwid--empty {
+	display: block;
+}
+
+.ran-shop-teaser-for-ecwid .ran-shop-teaser-for-ecwid-card {
+	inline-size: auto;
+	margin-inline: 0;
+	max-inline-size: 100%;
+	min-inline-size: 0;
+	text-align: var(--ran-shop-teaser-for-ecwid--text-align, center);
+}
+
+.ran-shop-teaser-for-ecwid .ran-shop-teaser-for-ecwid-card__link {
+	color: inherit;
+	display: block;
+	text-decoration: none;
+}
+
+.ran-shop-teaser-for-ecwid .ran-shop-teaser-for-ecwid-card__media {
+	border-radius: var(--ran-shop-teaser-for-ecwid--image-border-radius, 0);
+	display: block;
+	inline-size: 100%;
+	margin-inline: var(--ran-shop-teaser-for-ecwid--image-margin-inline, auto);
+	margin-block-end: var(--wp--preset--spacing--2-x-small, 0.25rem);
+	overflow: hidden;
+}
+
+.ran-shop-teaser-for-ecwid .ran-shop-teaser-for-ecwid-card__media img {
+	aspect-ratio: var(--ran-shop-teaser-for-ecwid--image-aspect-ratio, 3 / 2);
+	block-size: auto;
+	border-radius: inherit;
+	display: block;
+	inline-size: 100%;
+	object-fit: var(--ran-shop-teaser-for-ecwid--image-object-fit, cover);
+}
+
+.ran-shop-teaser-for-ecwid .ran-shop-teaser-for-ecwid-card__title {
+	color: var(--ran-shop-teaser-for-ecwid--title-color, inherit);
+	display: block;
+	font-size: var(
+		--ran-shop-teaser-for-ecwid--title-font-size,
+		var(--wp--preset--font-size--medium, 1.25rem)
+	);
+	font-style: var(--ran-shop-teaser-for-ecwid--title-font-style, normal);
+	font-weight: var(--ran-shop-teaser-for-ecwid--title-font-weight, 800);
+	line-height: var(--ran-shop-teaser-for-ecwid--title-line-height, 1.18);
+	margin-block: 0 var(--wp--preset--spacing--2-x-small, 0.25rem);
+	text-transform: var(
+		--ran-shop-teaser-for-ecwid--title-text-transform,
+		uppercase
+	);
+}
+
+.ran-shop-teaser-for-ecwid
+	.ran-shop-teaser-for-ecwid-card__link:hover
+	.ran-shop-teaser-for-ecwid-card__title,
+.ran-shop-teaser-for-ecwid
+	.ran-shop-teaser-for-ecwid-card__link:focus-visible
+	.ran-shop-teaser-for-ecwid-card__title {
+	text-decoration: var(
+		--ran-shop-teaser-for-ecwid--title-link-hover-decoration,
+		underline
+	);
+	text-decoration-thickness: var(
+		--ran-shop-teaser-for-ecwid--title-link-hover-decoration-thickness,
+		0.08em
+	);
+	text-underline-offset: var(
+		--ran-shop-teaser-for-ecwid--title-link-hover-underline-offset,
+		0.12em
+	);
+}
+
+.ran-shop-teaser-for-ecwid .ran-shop-teaser-for-ecwid-card__link:focus-visible {
+	border-radius: var(--ran-shop-teaser-for-ecwid--image-border-radius, 0);
+	outline: 2px solid currentcolor;
+	outline-offset: 0.25rem;
+}
+
+.ran-shop-teaser-for-ecwid .ran-shop-teaser-for-ecwid-card__price {
+	color: var(--ran-shop-teaser-for-ecwid--price-color, currentcolor);
+	display: block;
+	font-size: var(
+		--ran-shop-teaser-for-ecwid--price-font-size,
+		var(--wp--preset--font-size--small, 0.875rem)
+	);
+	font-style: var(--ran-shop-teaser-for-ecwid--price-font-style, normal);
+	font-weight: var(--ran-shop-teaser-for-ecwid--price-font-weight, 400);
+	line-height: var(--ran-shop-teaser-for-ecwid--price-line-height, 1.4);
+	margin: 0;
+}
+
+.ran-shop-teaser-for-ecwid .ran-shop-teaser-for-ecwid-card__availability {
+	color: var(--ran-shop-teaser-for-ecwid--availability-color, currentcolor);
+	font-size: 0.875em;
+	font-weight: 700;
+	margin: var(--wp--preset--spacing--2-x-small, 0.25rem) 0 0;
+}
+
+.ran-shop-teaser-for-ecwid__notice {
+	margin-block: var(--wp--preset--spacing--compact, 0.625rem) 0;
+}

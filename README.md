@@ -45,16 +45,16 @@ Your site keeps a copy of your products, so it can take about an hour to notice 
 You can use the block without the Ecwid plugin by supplying the store ID and API token in code. Keep the token out of your theme, for example in a constant in `wp-config.php`:
 
 ```php
-add_filter( 'ran_ecwid_shop_teaser_store_id', fn() => 1234567 );
-add_filter( 'ran_ecwid_shop_teaser_token', fn() => MY_ECWID_TOKEN );
+add_filter( 'ran_shop_teaser_for_ecwid_store_id', fn() => 1234567 );
+add_filter( 'ran_shop_teaser_for_ecwid_token', fn() => MY_ECWID_TOKEN );
 ```
 
 These filters change what the block shows:
 
-- `ran_ecwid_shop_teaser_query_args`: the category, the number of products, and whether to include unavailable ones.
-- `ran_ecwid_shop_teaser_product_url`: the address that a product links to.
-- `ran_ecwid_shop_teaser_product_card`: a product's details. Return an empty value to leave the product out.
-- `ran_ecwid_shop_teaser_static_fallback_products`: backup products to show when the block would otherwise be empty. See [Backup products](#backup-products).
+- `ran_shop_teaser_for_ecwid_query_args`: the category, the number of products, and whether to include unavailable ones.
+- `ran_shop_teaser_for_ecwid_product_url`: the address that a product links to.
+- `ran_shop_teaser_for_ecwid_product_card`: a product's details. Return an empty value to leave the product out.
+- `ran_shop_teaser_for_ecwid_backup_products`: backup products to show when the block would otherwise be empty. See [Backup products](#backup-products).
 
 Changes from the URL and card filters are saved with the products, so choose **Refresh Ecwid data** after you edit them.
 
@@ -92,12 +92,12 @@ function example_backup_products( $products, $query, $attributes, $reason ) {
 		),
 	);
 }
-add_filter( 'ran_ecwid_shop_teaser_static_fallback_products', 'example_backup_products', 10, 4 );
+add_filter( 'ran_shop_teaser_for_ecwid_backup_products', 'example_backup_products', 10, 4 );
 ```
 
 Each product needs a `name`, an `image_url` and a `url`, and is left out without them. You can also set its `id`, `price`, `image_alt`, `enabled` and `in_stock`. A product with `enabled` set to `false` is left out too. The block shows no more than its **Maximum products** setting. Backup products aren't saved, so real ones return as soon as the block gets some from Ecwid. In the editor, a message above the preview says when they're showing.
 
-To style the block in your theme, use the classes that start with `ran-ecwid-shop-teaser`.
+To style the block in your theme, use the classes that start with `ran-shop-teaser-for-ecwid`.
 
 ## Limits worth knowing first
 

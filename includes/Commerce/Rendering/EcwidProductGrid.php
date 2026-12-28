@@ -2,12 +2,12 @@
 /**
  * HTML for the block.
  *
- * @package RAN_Ecwid_Shop_Teaser
+ * @package RAN_Shop_Teaser_For_Ecwid
  */
 
-namespace RAN\EcwidShopTeaser\Commerce\Rendering;
+namespace RAN\ShopTeaserForEcwid\Commerce\Rendering;
 
-use RAN\EcwidShopTeaser\Commerce\Ecwid\ProductRepository;
+use RAN\ShopTeaserForEcwid\Commerce\Ecwid\ProductRepository;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -38,7 +38,7 @@ final class EcwidProductGrid {
 			return self::render_empty_state( $message );
 		}
 
-		$classes = array( 'ran-ecwid-shop-teaser' );
+		$classes = array( 'ran-shop-teaser-for-ecwid' );
 
 		if ( ! empty( $attributes['className'] ) ) {
 			$classes[] = sanitize_html_class( $attributes['className'] );
@@ -60,28 +60,28 @@ final class EcwidProductGrid {
 			<?php foreach ( $products as $product ) : ?>
 				<?php
 				$is_available    = ! empty( $product['enabled'] ) && ! empty( $product['in_stock'] );
-				$product_classes = array( 'ran-ecwid-shop-teaser-card' );
+				$product_classes = array( 'ran-shop-teaser-for-ecwid-card' );
 
 				if ( ! $is_available ) {
-					$product_classes[] = 'ran-ecwid-shop-teaser-card--unavailable';
+					$product_classes[] = 'ran-shop-teaser-for-ecwid-card--unavailable';
 				}
 
 				?>
 				<article class="<?php echo esc_attr( implode( ' ', $product_classes ) ); ?>">
-					<a class="ran-ecwid-shop-teaser-card__link" href="<?php echo esc_url( $product['url'] ); ?>">
-						<span class="ran-ecwid-shop-teaser-card__media">
+					<a class="ran-shop-teaser-for-ecwid-card__link" href="<?php echo esc_url( $product['url'] ); ?>">
+						<span class="ran-shop-teaser-for-ecwid-card__media">
 							<img
 								src="<?php echo esc_url( $product['image_url'] ); ?>"
 								alt="<?php echo esc_attr( $product['image_alt'] ); ?>"
 								loading="lazy"
 							/>
 						</span>
-						<<?php echo esc_html( $heading ); ?> class="ran-ecwid-shop-teaser-card__title"><?php echo esc_html( $product['name'] ); ?></<?php echo esc_html( $heading ); ?>>
+						<<?php echo esc_html( $heading ); ?> class="ran-shop-teaser-for-ecwid-card__title"><?php echo esc_html( $product['name'] ); ?></<?php echo esc_html( $heading ); ?>>
 						<?php if ( '' !== $product['price'] ) : ?>
-							<p class="ran-ecwid-shop-teaser-card__price"><?php echo esc_html( $product['price'] ); ?></p>
+							<p class="ran-shop-teaser-for-ecwid-card__price"><?php echo esc_html( $product['price'] ); ?></p>
 						<?php endif; ?>
 						<?php if ( ! $is_available ) : ?>
-							<p class="ran-ecwid-shop-teaser-card__availability"><?php esc_html_e( 'Unavailable', 'ran-shop-teaser-for-ecwid' ); ?></p>
+							<p class="ran-shop-teaser-for-ecwid-card__availability"><?php esc_html_e( 'Unavailable', 'ran-shop-teaser-for-ecwid' ); ?></p>
 						<?php endif; ?>
 					</a>
 				</article>
@@ -89,7 +89,7 @@ final class EcwidProductGrid {
 		</div>
 		<?php // Kept outside the grid, where it would hold empty columns open. ?>
 		<?php if ( self::should_render_debug_notice( $message ) ) : ?>
-			<p class="ran-ecwid-shop-teaser__notice"><?php echo esc_html( $message ); ?></p>
+			<p class="ran-shop-teaser-for-ecwid__notice"><?php echo esc_html( $message ); ?></p>
 		<?php endif; ?>
 		<?php
 		return (string) ob_get_clean();
@@ -160,35 +160,35 @@ final class EcwidProductGrid {
 		$card_width = '' !== $attributes['imageWidthValue'] ? $attributes['imageWidthValue'] : '18rem';
 
 		$styles = array(
-			'--ran-ecwid-shop-teaser--image-aspect-ratio: ' . $attributes['imageAspectRatio'],
-			'--ran-ecwid-shop-teaser--image-object-fit: ' . $attributes['imageFit'],
-			'--ran-ecwid-shop-teaser--image-border-radius: ' . $image_shape_values[ $attributes['imageShape'] ],
-			'--ran-ecwid-shop-teaser--card-inline-size: ' . $card_width,
-			'--ran-ecwid-shop-teaser--image-margin-inline: ' . $image_margin_inline,
-			'--ran-ecwid-shop-teaser--text-align: ' . $attributes['textAlign'],
-			'--ran-ecwid-shop-teaser--title-font-size: ' . self::font_size_value( $attributes['titleCustomSize'], self::font_size_preset_value( $attributes['titleSize'], 'medium', self::title_font_size_fallback( $attributes['titleSize'] ) ) ),
-			'--ran-ecwid-shop-teaser--title-font-style: ' . ( '' !== $attributes['titleFontStyle'] ? $attributes['titleFontStyle'] : 'normal' ),
-			'--ran-ecwid-shop-teaser--title-font-weight: ' . ( '' !== $attributes['titleFontWeight'] ? $attributes['titleFontWeight'] : '800' ),
-			'--ran-ecwid-shop-teaser--title-line-height: ' . ( '' !== $attributes['titleLineHeight'] ? $attributes['titleLineHeight'] : '1.18' ),
-			'--ran-ecwid-shop-teaser--title-text-transform: ' . $attributes['titleTransform'],
-			'--ran-ecwid-shop-teaser--price-font-size: ' . self::font_size_value( $attributes['priceCustomSize'], self::font_size_preset_value( $attributes['priceSize'], 'small', self::price_font_size_fallback( $attributes['priceSize'] ) ) ),
-			'--ran-ecwid-shop-teaser--price-font-style: ' . ( '' !== $attributes['priceFontStyle'] ? $attributes['priceFontStyle'] : 'normal' ),
-			'--ran-ecwid-shop-teaser--price-font-weight: ' . ( '' !== $attributes['priceFontWeight'] ? $attributes['priceFontWeight'] : '400' ),
-			'--ran-ecwid-shop-teaser--price-line-height: ' . ( '' !== $attributes['priceLineHeight'] ? $attributes['priceLineHeight'] : '1.4' ),
+			'--ran-shop-teaser-for-ecwid--image-aspect-ratio: ' . $attributes['imageAspectRatio'],
+			'--ran-shop-teaser-for-ecwid--image-object-fit: ' . $attributes['imageFit'],
+			'--ran-shop-teaser-for-ecwid--image-border-radius: ' . $image_shape_values[ $attributes['imageShape'] ],
+			'--ran-shop-teaser-for-ecwid--card-inline-size: ' . $card_width,
+			'--ran-shop-teaser-for-ecwid--image-margin-inline: ' . $image_margin_inline,
+			'--ran-shop-teaser-for-ecwid--text-align: ' . $attributes['textAlign'],
+			'--ran-shop-teaser-for-ecwid--title-font-size: ' . self::font_size_value( $attributes['titleCustomSize'], self::font_size_preset_value( $attributes['titleSize'], 'medium', self::title_font_size_fallback( $attributes['titleSize'] ) ) ),
+			'--ran-shop-teaser-for-ecwid--title-font-style: ' . ( '' !== $attributes['titleFontStyle'] ? $attributes['titleFontStyle'] : 'normal' ),
+			'--ran-shop-teaser-for-ecwid--title-font-weight: ' . ( '' !== $attributes['titleFontWeight'] ? $attributes['titleFontWeight'] : '800' ),
+			'--ran-shop-teaser-for-ecwid--title-line-height: ' . ( '' !== $attributes['titleLineHeight'] ? $attributes['titleLineHeight'] : '1.18' ),
+			'--ran-shop-teaser-for-ecwid--title-text-transform: ' . $attributes['titleTransform'],
+			'--ran-shop-teaser-for-ecwid--price-font-size: ' . self::font_size_value( $attributes['priceCustomSize'], self::font_size_preset_value( $attributes['priceSize'], 'small', self::price_font_size_fallback( $attributes['priceSize'] ) ) ),
+			'--ran-shop-teaser-for-ecwid--price-font-style: ' . ( '' !== $attributes['priceFontStyle'] ? $attributes['priceFontStyle'] : 'normal' ),
+			'--ran-shop-teaser-for-ecwid--price-font-weight: ' . ( '' !== $attributes['priceFontWeight'] ? $attributes['priceFontWeight'] : '400' ),
+			'--ran-shop-teaser-for-ecwid--price-line-height: ' . ( '' !== $attributes['priceLineHeight'] ? $attributes['priceLineHeight'] : '1.4' ),
 		);
 
 		if ( '' !== $block_gap ) {
-			$styles[] = '--ran-ecwid-shop-teaser--gap: ' . $block_gap;
+			$styles[] = '--ran-shop-teaser-for-ecwid--gap: ' . $block_gap;
 		} elseif ( self::is_non_default_float( $attributes['gridGap'], 1.5 ) ) {
-			$styles[] = '--ran-ecwid-shop-teaser--gap: ' . $attributes['gridGap'] . 'rem';
+			$styles[] = '--ran-shop-teaser-for-ecwid--gap: ' . $attributes['gridGap'] . 'rem';
 		}
 
 		if ( '' !== $attributes['titleColor'] ) {
-			$styles[] = '--ran-ecwid-shop-teaser--title-color: ' . $attributes['titleColor'];
+			$styles[] = '--ran-shop-teaser-for-ecwid--title-color: ' . $attributes['titleColor'];
 		}
 
 		if ( '' !== $attributes['priceColor'] ) {
-			$styles[] = '--ran-ecwid-shop-teaser--price-color: ' . $attributes['priceColor'];
+			$styles[] = '--ran-shop-teaser-for-ecwid--price-color: ' . $attributes['priceColor'];
 		}
 
 		$styles = array_merge(
@@ -520,7 +520,7 @@ final class EcwidProductGrid {
 		}
 
 		return sprintf(
-			'<div class="ran-ecwid-shop-teaser ran-ecwid-shop-teaser--empty"><p class="ran-ecwid-shop-teaser__notice">%s</p></div>',
+			'<div class="ran-shop-teaser-for-ecwid ran-shop-teaser-for-ecwid--empty"><p class="ran-shop-teaser-for-ecwid__notice">%s</p></div>',
 			esc_html( $message )
 		);
 	}
