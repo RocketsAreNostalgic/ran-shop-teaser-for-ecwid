@@ -20,7 +20,7 @@ final class RestController {
 	 *
 	 * @var string
 	 */
-	const REST_NAMESPACE = 'ran-shop-teaser-for-ecwid/v1';
+	private const REST_NAMESPACE = 'ran-shop-teaser-for-ecwid/v1';
 
 	/**
 	 * Register the editor's preview, refresh and category routes.
@@ -167,8 +167,6 @@ final class RestController {
 	private static function response_from_result( array $result ): \WP_REST_Response {
 		return rest_ensure_response(
 			array(
-				'count'    => count( $result['products'] ),
-				'source'   => $result['source'],
 				'message'  => $result['message'],
 				'products' => array_map( array( self::class, 'serialize_product' ), $result['products'] ),
 			)

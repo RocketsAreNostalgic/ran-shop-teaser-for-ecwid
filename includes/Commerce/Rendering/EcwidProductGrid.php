@@ -103,7 +103,6 @@ final class EcwidProductGrid {
 	 */
 	private static function normalize_attributes( $attributes ): array {
 		return array(
-			'sourceMode'       => 'category',
 			'categoryId'       => absint( $attributes['categoryId'] ?? 0 ),
 			'limit'            => min( 24, max( 1, absint( $attributes['limit'] ?? 12 ) ) ),
 			'headingLevel'     => self::allowlisted_value( (string) absint( $attributes['headingLevel'] ?? 3 ), array( '2', '3', '4', '5', '6' ), '3' ),
@@ -111,11 +110,9 @@ final class EcwidProductGrid {
 			'cacheTtl'         => max( 60, absint( $attributes['cacheTtl'] ?? 300 ) ),
 			'className'        => isset( $attributes['className'] ) ? (string) $attributes['className'] : '',
 			'style'            => isset( $attributes['style'] ) && is_array( $attributes['style'] ) ? $attributes['style'] : array(),
-			'gridGap'          => self::normalize_float( $attributes['gridGap'] ?? 1.5, 1.5, 0, 4 ),
 			'imageAspectRatio' => self::allowlisted_value( $attributes['imageAspectRatio'] ?? '3 / 2', array( '3 / 2', '1 / 1', '4 / 5' ), '3 / 2' ),
 			'imageFit'         => self::allowlisted_value( $attributes['imageFit'] ?? 'cover', array( 'cover', 'contain' ), 'cover' ),
 			'imageShape'       => self::allowlisted_value( $attributes['imageShape'] ?? 'square', array( 'square', 'soft', 'round' ), 'square' ),
-			'imageWidth'       => self::normalize_float( $attributes['imageWidth'] ?? 18, 18, 0, 100 ),
 			'imageWidthValue'  => self::spacing_value( $attributes['imageWidthValue'] ?? '18rem' ),
 			'textAlign'        => self::allowlisted_value( $attributes['textAlign'] ?? 'center', array( 'left', 'center', 'right' ), 'center' ),
 			'titleColor'       => self::normalize_css_color( $attributes['titleColor'] ?? '' ),
@@ -123,13 +120,13 @@ final class EcwidProductGrid {
 			'titleCustomSize'  => self::normalize_float( $attributes['titleCustomSize'] ?? 0, 0, 0, 96 ),
 			'titleFontStyle'   => self::allowlisted_value( $attributes['titleFontStyle'] ?? '', array( '', 'normal', 'italic' ), '' ),
 			'titleFontWeight'  => self::allowlisted_value( $attributes['titleFontWeight'] ?? '', array( '', '100', '200', '300', '400', '500', '600', '700', '800', '900' ), '' ),
-			'titleLineHeight'  => self::normalize_optional_line_height( $attributes['titleLineHeight'] ?? '' ),
+			'titleLineHeight'  => self::normalize_optional_float( $attributes['titleLineHeight'] ?? '', 0.8, 3 ),
 			'titleTransform'   => self::allowlisted_value( $attributes['titleTransform'] ?? 'uppercase', array( 'uppercase', 'none', 'lowercase', 'capitalize' ), 'uppercase' ),
 			'priceSize'        => self::font_size_slug( $attributes['priceSize'] ?? 'small', 'small' ),
 			'priceCustomSize'  => self::normalize_float( $attributes['priceCustomSize'] ?? 0, 0, 0, 64 ),
 			'priceFontStyle'   => self::allowlisted_value( $attributes['priceFontStyle'] ?? '', array( '', 'normal', 'italic' ), '' ),
 			'priceFontWeight'  => self::allowlisted_value( $attributes['priceFontWeight'] ?? '', array( '', '100', '200', '300', '400', '500', '600', '700', '800', '900' ), '' ),
-			'priceLineHeight'  => self::normalize_optional_line_height( $attributes['priceLineHeight'] ?? '' ),
+			'priceLineHeight'  => self::normalize_optional_float( $attributes['priceLineHeight'] ?? '', 0.8, 3 ),
 			'priceColor'       => self::normalize_css_color( $attributes['priceColor'] ?? '' ),
 		);
 	}
@@ -179,8 +176,6 @@ final class EcwidProductGrid {
 
 		if ( '' !== $block_gap ) {
 			$styles[] = '--ran-shop-teaser-for-ecwid--gap: ' . $block_gap;
-		} elseif ( self::is_non_default_float( $attributes['gridGap'], 1.5 ) ) {
-			$styles[] = '--ran-shop-teaser-for-ecwid--gap: ' . $attributes['gridGap'] . 'rem';
 		}
 
 		if ( '' !== $attributes['titleColor'] ) {
@@ -357,17 +352,6 @@ final class EcwidProductGrid {
 	}
 
 	/**
-	 * Tell whether an older numeric setting was changed, so only a real choice is output.
-	 *
-	 * @param mixed $value Setting to check.
-	 * @param float $default_value Default value.
-	 * @return bool
-	 */
-	private static function is_non_default_float( $value, float $default_value ): bool {
-		return is_numeric( $value ) && abs( (float) $value - $default_value ) > 0.0001;
-	}
-
-	/**
 	 * Keep a saved number within limits.
 	 *
 	 * @param mixed     $value Saved number.
@@ -398,59 +382,6 @@ final class EcwidProductGrid {
 		}
 
 		return (string) min( $max, max( $min, (float) $value ) );
-	}
-
-	/**
-	 * Turn a saved line height, which may be a number or a preset, into a plain number for CSS.
-	 *
-	 * @param mixed $value Saved line height.
-	 * @return string Number from 0.8 to 3, or an empty string when it isn't usable.
-	 */
-	private static function normalize_optional_line_height( $value ): string {
-		if ( is_array( $value ) ) {
-			$value = $value['value'] ?? $value['slug'] ?? '';
-		}
-
-		$value = is_string( $value ) || is_numeric( $value ) ? self::line_height_token( (string) $value ) : '';
-
-		if ( '' === $value ) {
-			return '';
-		}
-
-		$token_values = array(
-			'low'    => '1.1',
-			'small'  => '1.1',
-			'normal' => '1.4',
-			'medium' => '1.4',
-			'high'   => '1.7',
-			'large'  => '1.7',
-		);
-
-		if ( isset( $token_values[ $value ] ) ) {
-			return $token_values[ $value ];
-		}
-
-		return self::normalize_optional_float( $value, 0.8, 3 );
-	}
-
-	/**
-	 * Reduce a reference to a line height preset to its slug.
-	 *
-	 * @param string $value Saved line height.
-	 * @return string Slug, or the value in lowercase when it isn't a preset.
-	 */
-	private static function line_height_token( string $value ) {
-		$value = strtolower( trim( $value ) );
-
-		if ( preg_match( '/^var:preset\|line-height\|([a-z0-9-]+)$/i', $value, $matches ) ) {
-			return sanitize_title( $matches[1] );
-		}
-
-		if ( preg_match( '/^var\(--wp--preset--line-height--([a-z0-9-]+)\)$/i', $value, $matches ) ) {
-			return sanitize_title( $matches[1] );
-		}
-
-		return $value;
 	}
 
 	/**

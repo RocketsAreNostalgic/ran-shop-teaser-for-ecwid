@@ -25,9 +25,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 // x-release-please-start-version.
 define( 'RAN_SHOP_TEASER_FOR_ECWID_VERSION', '1.3.2' );
 // x-release-please-end.
-define( 'RAN_SHOP_TEASER_FOR_ECWID_PLUGIN_FILE', __FILE__ );
 define( 'RAN_SHOP_TEASER_FOR_ECWID_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
-define( 'RAN_SHOP_TEASER_FOR_ECWID_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 
 require_once RAN_SHOP_TEASER_FOR_ECWID_PLUGIN_DIR . 'includes/Blocks.php';
 require_once RAN_SHOP_TEASER_FOR_ECWID_PLUGIN_DIR . 'includes/Commerce/Ecwid/EcwidPluginAdapter.php';

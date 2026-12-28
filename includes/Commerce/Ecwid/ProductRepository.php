@@ -312,9 +312,9 @@ final class ProductRepository {
 		error_log( // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
 			sprintf(
 				'[ran-shop-teaser-for-ecwid] Ecwid product grid fallback for store %d, category %d, limit %d: %s',
-				absint( $query['store_id'] ?? 0 ),
-				absint( $query['category'] ?? 0 ),
-				absint( $query['limit'] ?? 0 ),
+				absint( $query['store_id'] ),
+				absint( $query['category'] ),
+				absint( $query['limit'] ),
 				$message
 			)
 		);
