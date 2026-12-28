@@ -28,6 +28,34 @@ For example, a museum with a new exhibition might make an Ecwid category for the
 
 The plugin doesn't update itself. To update, upload the ZIP from a newer release the same way, and let WordPress replace the installed version. Your blocks keep their settings.
 
+### Update from 1.3.2 or older
+
+In version 1.4.0, the plugin's folder and its block have new names. WordPress installs it next to the old version instead of replacing it, and pages that still use the old block name show no products once the old version is gone. You need [WP-CLI](https://wp-cli.org/) for these steps:
+
+1. Back up your database.
+2. See how many places use the block. This doesn't change anything:
+
+    ```sh
+    wp search-replace 'wp:ran/ecwid-shop-teaser' 'wp:ran/shop-teaser-for-ecwid' --dry-run
+    ```
+
+3. Install and activate the new version. Leave the old one active for now, so your products stay on the page.
+4. Change the name in your posts, pages, patterns, templates and widgets:
+
+    ```sh
+    wp search-replace 'wp:ran/ecwid-shop-teaser' 'wp:ran/shop-teaser-for-ecwid'
+    ```
+
+5. Deactivate and delete the old version, **RAN Ecwid Shop Teaser**.
+6. Run `wp cache flush`, then clear your page cache if you have one.
+
+On multisite, add `--network` to both `search-replace` commands. If your theme's own files use the block, change the name there too.
+
+If your site has code or CSS for the block, update it before step 4:
+
+- **Filters:** `ran_ecwid_shop_teaser_` is now `ran_shop_teaser_for_ecwid_`. The one that ended in `static_fallback_products` now ends in `backup_products`.
+- **CSS classes and variables:** `ran-ecwid-shop-teaser` is now `ran-shop-teaser-for-ecwid`.
+
 ## Use
 
 1. Edit a page or post, and add the **RAN Shop Teaser for Ecwid** block from the Widgets section.

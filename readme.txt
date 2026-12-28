@@ -120,6 +120,7 @@ The block's script is minified. Its [readable source](https://github.com/Rockets
 
 = 1.4.0 =
 
+* **If you have version 1.3.2 or older:** the plugin and its block have new names, so you need to update your saved pages. [Follow these steps](https://github.com/RocketsAreNostalgic/ran-shop-teaser-for-ecwid/blob/main/README.md#update-from-132-or-older), or your products will disappear from them.
 * Choose a category by its name instead of typing its ID. The list includes categories you've hidden in your shop.
 * If everything in a category sells out or is removed, the old products no longer stay on the page.
 * Products that are turned off in Ecwid never show, even if you turn on **Show unavailable products**. Before, they could show as "Unavailable", and take the place of products people can buy.
