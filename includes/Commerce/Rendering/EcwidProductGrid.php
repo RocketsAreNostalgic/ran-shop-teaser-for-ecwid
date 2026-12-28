@@ -107,7 +107,6 @@ final class EcwidProductGrid {
 			'limit'            => min( 24, max( 1, absint( $attributes['limit'] ?? 12 ) ) ),
 			'headingLevel'     => self::allowlisted_value( (string) absint( $attributes['headingLevel'] ?? 3 ), array( '2', '3', '4', '5', '6' ), '3' ),
 			'showUnavailable'  => ! empty( $attributes['showUnavailable'] ),
-			'cacheTtl'         => max( 60, absint( $attributes['cacheTtl'] ?? 300 ) ),
 			'className'        => isset( $attributes['className'] ) ? (string) $attributes['className'] : '',
 			'style'            => isset( $attributes['style'] ) && is_array( $attributes['style'] ) ? $attributes['style'] : array(),
 			'imageAspectRatio' => self::allowlisted_value( $attributes['imageAspectRatio'] ?? '3 / 2', array( '3 / 2', '1 / 1', '4 / 5' ), '3 / 2' ),

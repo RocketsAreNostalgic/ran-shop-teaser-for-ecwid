@@ -23,10 +23,6 @@
       "type": "boolean",
       "default": false
     },
-    "cacheTtl": {
-      "type": "number",
-      "default": 300
-    },
     "imageAspectRatio": {
       "type": "string",
       "default": "3 / 2"

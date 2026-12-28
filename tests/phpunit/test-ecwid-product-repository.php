@@ -147,35 +147,77 @@ class RAN_Shop_Teaser_For_Ecwid_Product_Repository_Test extends WP_UnitTestCase 
 	}
 
 	/**
-	 * Requested times to keep products, and the times they should be kept.
+	 * Keep products for five minutes, even if a saved block or an editor that's still open has the old setting.
 	 *
-	 * @return array<string,array{0:int,1:int}>
+	 * @return void
 	 */
-	public function cache_times() {
+	public function test_products_are_always_kept_for_five_minutes() {
+		global $wpdb;
+		$this->response = $this->product_response();
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'editor' ) ) );
+
+		$requests = array(
+			'block'   => static function () {
+				return do_blocks( '<!-- wp:ran/shop-teaser-for-ecwid {"categoryId":1,"cacheTtl":86400} /-->' );
+			},
+			'preview' => static function () {
+				$request = new WP_REST_Request( 'POST', '/ran-shop-teaser-for-ecwid/v1/preview' );
+				$request->set_body_params(
+					array(
+						'categoryId' => 2,
+						'cacheTtl'   => 86400,
+					)
+				);
+
+				return (string) wp_json_encode( rest_do_request( $request )->get_data() );
+			},
+		);
+
+		foreach ( $requests as $name => $request ) {
+			$wpdb->query( "DELETE FROM {$wpdb->options} WHERE option_name LIKE '%ran_shop_teaser_for_ecwid_fresh_%'" );
+			$this->assertStringContainsString( 'Poster', $request(), $name );
+
+			$expires = (int) $wpdb->get_var( "SELECT option_value FROM {$wpdb->options} WHERE option_name LIKE '%transient_timeout_ran_shop_teaser_for_ecwid_fresh_%'" );
+			$this->assertEqualsWithDelta( time() + 5 * MINUTE_IN_SECONDS, $expires, 5, $name );
+		}
+	}
+
+	/**
+	 * Descriptions that Ecwid may have for a photo of a product named "Poster", and the ones to use.
+	 *
+	 * @return array<string,array{0:string,1:string}>
+	 */
+	public function photo_descriptions() {
 		return array(
-			'too short' => array( 1, MINUTE_IN_SECONDS ),
-			'allowed'   => array( 600, 600 ),
-			'too long'  => array( WEEK_IN_SECONDS, DAY_IN_SECONDS ),
+			'none'             => array( '', '' ),
+			'same as the name' => array( 'Poster', '' ),
+			'different'        => array( 'A sailboat at dusk', 'A sailboat at dusk' ),
 		);
 	}
 
 	/**
-	 * Keep saved products for a minute at least and a day at most.
+	 * Leave a photo's description empty when it would only repeat the product's name.
 	 *
-	 * @dataProvider cache_times
+	 * @dataProvider photo_descriptions
 	 *
-	 * @param int $requested Seconds in the block's settings.
-	 * @param int $expected Seconds that products should be kept.
+	 * @param string $description Description from Ecwid.
+	 * @param string $expected Description to use.
 	 * @return void
 	 */
-	public function test_saved_products_expire_within_a_day( $requested, $expected ) {
-		global $wpdb;
+	public function test_photo_description_does_not_repeat_the_name( $description, $expected ) {
 		$this->response = $this->product_response();
+		$answer         = json_decode( $this->response['body'], true );
 
-		( new ProductRepository() )->get_product_cards( array( 'cacheTtl' => $requested ) + self::ATTRIBUTES );
+		$answer['items'][0]['media'] = array( 'images' => array( array( 'alt' => $description ) ) );
+		$this->response['body']      = (string) wp_json_encode( $answer );
 
-		$expires = (int) $wpdb->get_var( "SELECT option_value FROM {$wpdb->options} WHERE option_name REGEXP '^_transient_timeout_ran_shop_teaser_for_ecwid_fresh_[0-9a-f]{32}$'" );
-		$this->assertEqualsWithDelta( time() + $expected, $expires, 5 );
+		$html = do_blocks( '<!-- wp:ran/shop-teaser-for-ecwid {"categoryId":7} /-->' );
+		$this->assertStringContainsString( 'alt="' . $expected . '"', $html );
+
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'editor' ) ) );
+		$request = new WP_REST_Request( 'POST', '/ran-shop-teaser-for-ecwid/v1/preview' );
+		$request->set_param( 'categoryId', 7 );
+		$this->assertSame( $expected, rest_do_request( $request )->get_data()['products'][0]['image_alt'] );
 	}
 
 	/**

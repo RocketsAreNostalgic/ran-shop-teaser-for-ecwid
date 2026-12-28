@@ -91,11 +91,6 @@ final class RestController {
 				'type'    => 'boolean',
 				'default' => false,
 			),
-			'cacheTtl'        => array(
-				'type'              => 'integer',
-				'default'           => 300,
-				'sanitize_callback' => 'absint',
-			),
 		);
 	}
 
@@ -154,7 +149,6 @@ final class RestController {
 			'categoryId'      => $request->get_param( 'categoryId' ),
 			'limit'           => $request->get_param( 'limit' ),
 			'showUnavailable' => $request->get_param( 'showUnavailable' ),
-			'cacheTtl'        => $request->get_param( 'cacheTtl' ),
 		);
 	}
 

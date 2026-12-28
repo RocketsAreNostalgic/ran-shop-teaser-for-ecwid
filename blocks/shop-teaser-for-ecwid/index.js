@@ -1082,7 +1082,6 @@ function EcwidProductGridEdit(props) {
 				categoryId: attributes.categoryId,
 				limit: attributes.limit || 12,
 				showUnavailable: !!attributes.showUnavailable,
-				cacheTtl: attributes.cacheTtl || 300,
 			},
 		})
 			.then(function (response) {
@@ -1127,7 +1126,6 @@ function EcwidProductGridEdit(props) {
 					categoryId: attributes.categoryId,
 					limit: attributes.limit || 12,
 					showUnavailable: !!attributes.showUnavailable,
-					cacheTtl: attributes.cacheTtl || 300,
 				},
 			})
 				.then(function (response) {
@@ -1167,7 +1165,6 @@ function EcwidProductGridEdit(props) {
 			attributes.categoryId,
 			attributes.limit,
 			attributes.showUnavailable,
-			attributes.cacheTtl,
 			setIsPreviewLoading,
 			setPreviewMessage,
 			setPreviewProducts,
@@ -1226,19 +1223,6 @@ function EcwidProductGridEdit(props) {
 						props.setAttributes({
 							showUnavailable: !attributes.showUnavailable,
 						});
-					},
-				}),
-				el(RangeControl, {
-					label: __(
-						'Keep saved products for (seconds)',
-						'ran-shop-teaser-for-ecwid'
-					),
-					value: attributes.cacheTtl || 300,
-					min: 60,
-					max: 86400,
-					step: 60,
-					onChange(value) {
-						setNumberAttribute('cacheTtl', value);
 					},
 				}),
 				CAN_REFRESH &&
@@ -2799,7 +2783,7 @@ function ProductCardGrid(props) {
 					},
 					el('img', {
 						src: product.image_url,
-						alt: product.image_alt || product.name,
+						alt: product.image_alt,
 						loading: 'lazy',
 					})
 				),
