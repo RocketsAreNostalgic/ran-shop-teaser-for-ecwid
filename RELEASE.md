@@ -5,7 +5,7 @@ Release Please prepares each version from the commits on `main`. The shared [rel
 ## Publish a version
 
 1. Merge reviewed pull requests. After `Quality` passes on `main`, Release Please opens or updates a draft release pull request.
-2. Check that `Quality` passed on that pull request, and that `readme.txt` has a changelog entry for the version. If GitHub is holding the `Quality` run for approval, approve it.
+2. Check that `Quality` passed on that pull request, and read the `readme.txt` changelog entry for the version. If GitHub is holding the `Quality` run for approval, approve it.
 3. Mark the pull request ready for review, and merge it.
 4. After `Quality` passes on `main` again, the ZIP and its checksum from that run are published on GitHub.
 5. Check the published release. It can't be changed afterwards.
@@ -16,7 +16,9 @@ If a release is wrong, fix the cause and publish a new version. Never replace or
 
 Release Please writes `CHANGELOG.md` from commit titles, for developers. People who use the plugin read the changelog in `readme.txt`, and we write that by hand.
 
-Add the `readme.txt` entry in the same pull request as the first change users will notice, under the next version number. Release Please gives a feature the next minor version and a fix the next patch version. If a later change raises that number, update the heading. No check looks for a missing entry, so look for it in review.
+Add the `readme.txt` entry in the same pull request as the first change users will notice, under the next version number. Release Please gives a feature the next minor version and a fix the next patch version. If a later change raises that number, update the heading.
+
+On the release pull request, CI checks that the first changelog entry in `readme.txt` is for the version being released. If it fails, correct `readme.txt` on `main`, and the release pull request updates itself. CI doesn't read what the entry says, so look for missing changes in review.
 
 ## Version numbers
 
