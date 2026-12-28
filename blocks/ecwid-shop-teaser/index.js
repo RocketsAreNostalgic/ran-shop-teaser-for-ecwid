@@ -51,6 +51,17 @@ import './style.css';
 
 const UnitControl = BlockEditorUnitControl || ComponentsUnitControl;
 
+// Set by PHP. The refresh button and the category list are for people who can publish.
+const CAN_REFRESH = !!window.ranEcwidShopTeaser?.canRefresh;
+
+const HEADING_LEVEL_OPTIONS = ['2', '3', '4', '5', '6'].map(function (level) {
+	return {
+		/* translators: %s: Heading level, from 2 to 6. */
+		label: sprintf(__('Heading %s', 'ran-shop-teaser-for-ecwid'), level),
+		shortLabel: 'H' + level,
+		value: level,
+	};
+});
 const IMAGE_ASPECT_RATIO_OPTIONS = [
 	{ label: __('Landscape 3:2', 'ran-shop-teaser-for-ecwid'), value: '3 / 2' },
 	{ label: __('Square 1:1', 'ran-shop-teaser-for-ecwid'), value: '1 / 1' },
@@ -291,6 +302,20 @@ function getOptionValue(value, options, fallback) {
 	})
 		? value
 		: fallback;
+}
+
+/**
+ * Get the heading level for product names.
+ *
+ * @param {Object} attributes Block attributes.
+ * @return {string} Level from 2 to 6.
+ */
+function getHeadingLevel(attributes) {
+	return getOptionValue(
+		String(attributes.headingLevel),
+		HEADING_LEVEL_OPTIONS,
+		'3'
+	);
 }
 
 /**
@@ -1289,6 +1314,17 @@ function EcwidProductGridEdit(props) {
 						setNumberAttribute('limit', value);
 					},
 				}),
+				el(DisplayToggleControl, {
+					label: __(
+						'Product name heading level',
+						'ran-shop-teaser-for-ecwid'
+					),
+					options: HEADING_LEVEL_OPTIONS,
+					value: getHeadingLevel(attributes),
+					onChange(value) {
+						setNumberAttribute('headingLevel', value);
+					},
+				}),
 				el(ToggleControl, {
 					label: __(
 						'Show unavailable products',
@@ -1303,7 +1339,7 @@ function EcwidProductGridEdit(props) {
 				}),
 				el(RangeControl, {
 					label: __(
-						'Fresh cache seconds',
+						'Keep saved products for (seconds)',
 						'ran-shop-teaser-for-ecwid'
 					),
 					value: attributes.cacheTtl || 300,
@@ -1316,7 +1352,11 @@ function EcwidProductGridEdit(props) {
 				}),
 				el(ToggleControl, {
 					label: __(
-						'Allow filter-provided fallback products',
+						'Allow backup products',
+						'ran-shop-teaser-for-ecwid'
+					),
+					help: __(
+						'If Ecwid can’t be reached and no products are saved, show products supplied by custom code on your site.',
 						'ran-shop-teaser-for-ecwid'
 					),
 					checked: attributes.staticFallbackEnabled !== false,
@@ -1327,19 +1367,24 @@ function EcwidProductGridEdit(props) {
 						});
 					},
 				}),
-				el(
-					Button,
-					{
-						className: 'ran-ecwid-shop-teaser-editor__reset-button',
-						variant: 'secondary',
-						disabled: !attributes.categoryId || isRefreshing,
-						isBusy: isRefreshing,
-						onClick: refreshProductCache,
-					},
-					isRefreshing
-						? __('Refreshing…', 'ran-shop-teaser-for-ecwid')
-						: __('Refresh Ecwid data', 'ran-shop-teaser-for-ecwid')
-				)
+				CAN_REFRESH &&
+					el(
+						Button,
+						{
+							className:
+								'ran-ecwid-shop-teaser-editor__reset-button',
+							variant: 'secondary',
+							disabled: !attributes.categoryId || isRefreshing,
+							isBusy: isRefreshing,
+							onClick: refreshProductCache,
+						},
+						isRefreshing
+							? __('Refreshing…', 'ran-shop-teaser-for-ecwid')
+							: __(
+									'Refresh Ecwid data',
+									'ran-shop-teaser-for-ecwid'
+								)
+					)
 			)
 		),
 		el(
@@ -1406,7 +1451,7 @@ function loadCategories() {
 }
 
 /**
- * Choose a category by name, or by ID when the list isn't available.
+ * Choose a category by name, or by ID when the list isn't available or this person can't publish.
  *
  * @param {Object}   props            Component props.
  * @param {number}   props.categoryId Selected category ID.
@@ -1414,9 +1459,13 @@ function loadCategories() {
  * @return {Object} Category control.
  */
 function CategoryControl(props) {
-	const [categories, setCategories] = useState(null);
+	const [categories, setCategories] = useState(CAN_REFRESH ? null : []);
 
 	useEffect(function () {
+		if (!CAN_REFRESH) {
+			return undefined;
+		}
+
 		let isCurrent = true;
 
 		loadCategories()
@@ -1480,10 +1529,15 @@ function CategoryControl(props) {
 	if (!categories.length) {
 		return el(TextControl, {
 			label: __('Ecwid category ID', 'ran-shop-teaser-for-ecwid'),
-			help: __(
-				'Your Ecwid categories could not be listed, so enter the ID instead.',
-				'ran-shop-teaser-for-ecwid'
-			),
+			help: CAN_REFRESH
+				? __(
+						'Your Ecwid categories could not be listed, so enter the ID instead.',
+						'ran-shop-teaser-for-ecwid'
+					)
+				: __(
+						'Only people who can publish posts can choose from a list. Enter the category’s ID from Ecwid instead.',
+						'ran-shop-teaser-for-ecwid'
+					),
 			type: 'number',
 			value: props.categoryId || '',
 			onChange: props.onChange,
@@ -1548,6 +1602,7 @@ function ProductGridPreview(props) {
 			: null,
 		products.length && !isLoading
 			? el(ProductCardGrid, {
+					headingLevel: getHeadingLevel(attributes),
 					products,
 					style: getPresentationStyle(attributes, editorSettings),
 				})
@@ -2850,9 +2905,10 @@ function getFontSizeControlValue(props) {
 /**
  * Show products much as the page does, but without links or the label for unavailable ones.
  *
- * @param {Object}        props          Component props.
- * @param {Array<Object>} props.products Product cards.
- * @param {Object}        props.style    Inline style for the grid.
+ * @param {Object}        props              Component props.
+ * @param {string}        props.headingLevel Heading level for product names, from 2 to 6.
+ * @param {Array<Object>} props.products     Product cards.
+ * @param {Object}        props.style        Inline style for the grid.
  * @return {Object} Grid of products.
  */
 function ProductCardGrid(props) {
@@ -2881,7 +2937,7 @@ function ProductCardGrid(props) {
 					})
 				),
 				el(
-					'h3',
+					'h' + props.headingLevel,
 					{
 						className: 'ran-ecwid-shop-teaser-card__title',
 					},

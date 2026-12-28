@@ -40,6 +40,37 @@ class RAN_Ecwid_Shop_Teaser_Product_Grid_Test extends WP_UnitTestCase {
 	}
 
 	/**
+	 * Saved heading levels, and the headings they should give.
+	 *
+	 * @return array<string,array{0:string,1:string}>
+	 */
+	public function heading_levels() {
+		return array(
+			'default'     => array( '', '<h3 ' ),
+			'chosen'      => array( ',"headingLevel":2', '<h2 ' ),
+			'not allowed' => array( ',"headingLevel":1', '<h3 ' ),
+		);
+	}
+
+	/**
+	 * Show product names at the chosen heading level.
+	 *
+	 * @dataProvider heading_levels
+	 *
+	 * @param string $attribute Heading level in the saved block.
+	 * @param string $heading Start of the expected heading.
+	 * @return void
+	 */
+	public function test_product_names_use_the_chosen_heading_level( $attribute, $heading ) {
+		add_filter( 'ran_ecwid_shop_teaser_static_fallback_products', array( $this, 'fallback_products' ) );
+
+		$html = do_blocks( '<!-- wp:ran/ecwid-shop-teaser {"categoryId":7' . $attribute . '} /-->' );
+
+		$this->assertStringContainsString( $heading . 'class="ran-ecwid-shop-teaser-card__title"', $html );
+		$this->assertStringContainsString( '</' . trim( $heading, '< ' ) . '>', $html );
+	}
+
+	/**
 	 * Preserve legacy descriptionColor values and emit one accessible product link.
 	 *
 	 * @return void

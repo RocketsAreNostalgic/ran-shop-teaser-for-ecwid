@@ -35,9 +35,11 @@ class RAN_Ecwid_Shop_Teaser_Product_Repository_Test extends WP_UnitTestCase {
 
 		if ( ! class_exists( 'Ecwid_Api_V3' ) ) {
 			class_alias( RAN_Ecwid_Shop_Teaser_Fake_Ecwid_Api::class, 'Ecwid_Api_V3' );
+			class_alias( RAN_Ecwid_Shop_Teaser_Fake_Ecwid_Api::class, 'EcwidPlatform' );
 		}
 
-		RAN_Ecwid_Shop_Teaser_Fake_Ecwid_Api::$result = false;
+		RAN_Ecwid_Shop_Teaser_Fake_Ecwid_Api::$result        = false;
+		RAN_Ecwid_Shop_Teaser_Fake_Ecwid_Api::$latest_result = null;
 
 		add_filter(
 			'ran_ecwid_shop_teaser_store_id',
@@ -153,7 +155,7 @@ class RAN_Ecwid_Shop_Teaser_Product_Repository_Test extends WP_UnitTestCase {
 		return array(
 			'too short' => array( 1, MINUTE_IN_SECONDS ),
 			'allowed'   => array( 600, 600 ),
-			'too long'  => array( YEAR_IN_SECONDS, DAY_IN_SECONDS ),
+			'too long'  => array( WEEK_IN_SECONDS, DAY_IN_SECONDS ),
 		);
 	}
 
@@ -294,6 +296,52 @@ class RAN_Ecwid_Shop_Teaser_Product_Repository_Test extends WP_UnitTestCase {
 		RAN_Ecwid_Shop_Teaser_Fake_Ecwid_Api::$result = json_decode( '{"items":[],"total":0}' );
 
 		$this->assertSame( 'last-good-cache', $repository->refresh_product_cards( self::ATTRIBUTES )['source'] );
+	}
+
+	/**
+	 * Get the latest products on a refresh when the Ecwid plugin still holds old ones.
+	 *
+	 * @return void
+	 */
+	public function test_refresh_replaces_products_saved_by_the_ecwid_plugin() {
+		$product = '{"items":[{"id":1,"name":"%s","imageUrl":"https://example.com/poster.jpg","url":"https://example.com/poster/"}],"total":1}';
+
+		add_filter( 'ran_ecwid_shop_teaser_token', '__return_empty_string', 20 );
+		RAN_Ecwid_Shop_Teaser_Fake_Ecwid_Api::$result        = json_decode( sprintf( $product, 'Old poster' ) );
+		RAN_Ecwid_Shop_Teaser_Fake_Ecwid_Api::$latest_result = json_decode( sprintf( $product, 'New poster' ) );
+		$repository = new ProductRepository();
+
+		$this->assertSame( 'Old poster', $repository->get_product_cards( self::ATTRIBUTES )['products'][0]['name'] );
+		$this->assertSame( 'New poster', $repository->refresh_product_cards( self::ATTRIBUTES )['products'][0]['name'] );
+	}
+
+	/**
+	 * Limit how long the Ecwid plugin's own request can hold up a visitor's page.
+	 *
+	 * @return void
+	 */
+	public function test_ecwid_plugin_requests_are_short_on_public_pages() {
+		$this->response = $this->product_response();
+		$repository     = new ProductRepository();
+
+		$repository->refresh_product_cards( self::ATTRIBUTES );
+		$this->assertSame( 3, RAN_Ecwid_Shop_Teaser_Fake_Ecwid_Api::$timeout );
+		$this->assertFalse( has_filter( 'http_request_args' ) );
+
+		set_current_screen( 'edit-post' );
+		$repository->refresh_product_cards( self::ATTRIBUTES );
+		$this->assertSame( 10, RAN_Ecwid_Shop_Teaser_Fake_Ecwid_Api::$timeout );
+	}
+
+	/**
+	 * Say what's left to set up, without claiming that a request failed.
+	 *
+	 * @return void
+	 */
+	public function test_unfinished_setup_is_not_reported_as_a_failed_request() {
+		add_filter( 'ran_ecwid_shop_teaser_token', '__return_empty_string', 20 );
+
+		$this->assertStringStartsWith( 'Activate and configure', ( new ProductRepository() )->get_product_cards( self::ATTRIBUTES )['message'] );
 	}
 
 	/**

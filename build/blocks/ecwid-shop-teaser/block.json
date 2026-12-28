@@ -19,6 +19,10 @@
       "type": "number",
       "default": 12
     },
+    "headingLevel": {
+      "type": "number",
+      "default": 3
+    },
     "showUnavailable": {
       "type": "boolean",
       "default": false
