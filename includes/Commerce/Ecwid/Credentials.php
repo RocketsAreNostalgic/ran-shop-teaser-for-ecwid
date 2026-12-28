@@ -72,13 +72,4 @@ final class Credentials {
 
 		return is_string( $token ) ? $token : '';
 	}
-
-	/**
-	 * Tell whether there's both a store ID and a token, so a direct request can be made.
-	 *
-	 * @return bool
-	 */
-	public function is_available(): bool {
-		return 0 < $this->get_store_id() && '' !== $this->get_token();
-	}
 }

@@ -36,7 +36,7 @@ The block starts with your theme's fonts and colors, and shows product names in 
 
 * show from 1 to 24 products.
 * make the photos landscape, square or portrait, with square, soft or round corners.
-* change the size, color and weight of the names and prices, and turn off the capitals.
+* change the size, color and weight of the names and prices, make them italic, and turn off the capitals.
 * choose the heading level for product names, so they fit the order of headings on your page.
 * set the width of the cards and the space between them.
 * keep sold-out products on the page, marked "Unavailable".
@@ -128,6 +128,7 @@ The block's script is minified. Its [readable source](https://github.com/Rockets
 * If a category has nothing to show, the editor tells you what might be wrong.
 * **Refresh Ecwid data** now gets the latest products from Ecwid, even if the page has been open for a while.
 * Choose the heading level for product names, so they fit the order of headings on your page.
+* You can now make product names and prices italic. The "Font weight" settings are now called **Appearance**, and offer both.
 * When Ecwid is slow, your visitors wait less time for the page.
 * The category list and the refresh button are now only for people who can publish posts. Contributors can enter a category's ID, and still see a preview.
 * If Ecwid isn't set up yet, the editor says so, instead of saying that a request failed.

@@ -40,7 +40,6 @@
 		"typescript": "6.0.3"
 	},
 	"scripts": {
-		"hooks:install": "git config core.hooksPath .githooks",
 		"prepare": "git config core.hooksPath .githooks",
 		"start": "node tools/wordpress-build/node_modules/@wordpress/scripts/bin/wp-scripts.js start --source-path=blocks --output-path=build/blocks",
 		"build": "node tools/wordpress-build/node_modules/@wordpress/scripts/bin/wp-scripts.js build --source-path=blocks --output-path=build/blocks",

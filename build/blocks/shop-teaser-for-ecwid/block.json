@@ -7,10 +7,6 @@
   "description": "Render a product grid from an Ecwid category.",
   "textdomain": "ran-shop-teaser-for-ecwid",
   "attributes": {
-    "sourceMode": {
-      "type": "string",
-      "default": "category"
-    },
     "categoryId": {
       "type": "number",
       "default": 0
@@ -31,10 +27,6 @@
       "type": "number",
       "default": 300
     },
-    "gridGap": {
-      "type": "number",
-      "default": 1.5
-    },
     "imageAspectRatio": {
       "type": "string",
       "default": "3 / 2"
@@ -46,10 +38,6 @@
     "imageShape": {
       "type": "string",
       "default": "square"
-    },
-    "imageWidth": {
-      "type": "number",
-      "default": 18
     },
     "imageWidthValue": {
       "type": "string",

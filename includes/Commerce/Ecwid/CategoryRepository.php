@@ -20,14 +20,14 @@ final class CategoryRepository {
 	 *
 	 * @var int
 	 */
-	const PAGE_SIZE = 100;
+	private const PAGE_SIZE = 100;
 
 	/**
 	 * Requests to make before giving up on a very large shop.
 	 *
 	 * @var int
 	 */
-	const MAX_PAGES = 10;
+	private const MAX_PAGES = 10;
 
 	/**
 	 * Fields to ask for, which keeps the response small.

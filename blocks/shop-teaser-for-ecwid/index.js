@@ -171,14 +171,6 @@ const PRICE_SIZE_VALUES = {
 	large: '1.125rem',
 	'x-large': '1.25rem',
 };
-const LINE_HEIGHT_TOKEN_VALUES = {
-	low: '1.1',
-	small: '1.1',
-	normal: '1.4',
-	medium: '1.4',
-	high: '1.7',
-	large: '1.7',
-};
 const FONT_STYLE_OPTIONS = [{ value: 'normal' }, { value: 'italic' }];
 const FONT_WEIGHT_OPTIONS = [
 	{ value: '100' },
@@ -208,6 +200,7 @@ const PRICE_FONT_SIZE_PRESETS = PRICE_SIZE_OPTIONS.map(function (option) {
 const DEFAULT_TITLE_FONT_SIZE_PRESET = 'medium';
 const DEFAULT_PRICE_FONT_SIZE_PRESET = 'small';
 const EMPTY_BOX_VALUES = {};
+const DEFAULT_CARD_GAP = '1.5rem';
 const DEFAULT_WRAPPER_SPACING_VALUE = '0px';
 const DEFAULT_WRAPPER_SPACING_VALUES = {
 	top: DEFAULT_WRAPPER_SPACING_VALUE,
@@ -254,11 +247,9 @@ const TOOLS_PANEL_DROPDOWN_MENU_PROPS = {
 	},
 };
 const DEFAULT_PRESENTATION_ATTRIBUTES = {
-	gridGap: 1.5,
 	imageAspectRatio: '3 / 2',
 	imageFit: 'cover',
 	imageShape: 'square',
-	imageWidth: 18,
 	imageWidthValue: '18rem',
 	textAlign: 'center',
 	titleColor: '',
@@ -490,11 +481,11 @@ function getSerializableColorValue(value, palette) {
 /**
  * Keep a number within limits.
  *
- * @param {*}      value    Saved number.
- * @param {number} fallback Value to use when it is not a number.
- * @param {number} min      Lowest value allowed.
- * @param {number} max      Highest value allowed.
- * @return {number} Number within the limits, or the fallback.
+ * @param {*}             value    Saved number.
+ * @param {number|string} fallback Value to use when it is not a number.
+ * @param {number}        min      Lowest value allowed.
+ * @param {number}        max      Highest value allowed.
+ * @return {number|string} Number within the limits, or the fallback.
  */
 function getClampedNumber(value, fallback, min, max) {
 	const parsed = parseFloat(value);
@@ -507,71 +498,13 @@ function getClampedNumber(value, fallback, min, max) {
 }
 
 /**
- * Turn a saved line height into one the preview can use.
- *
- * @param {string|number|undefined} value    Saved line height, which may be a preset.
- * @param {number}                  fallback Value to use when none is usable.
- * @return {string|number} CSS line height.
- */
-function getLineHeightValue(value, fallback) {
-	if (!value) {
-		return fallback;
-	}
-
-	const normalized = getLineHeightToken(value);
-	const tokenValue = LINE_HEIGHT_TOKEN_VALUES[normalized];
-
-	if (tokenValue) {
-		return tokenValue;
-	}
-
-	return getClampedNumber(normalized, fallback, 0.8, 3);
-}
-
-/**
  * Turn a line height from the control into the plain number that is saved.
  *
- * @param {string|number|Object|undefined} value New line height, which may be a preset.
+ * @param {string|number|undefined} value New line height.
  * @return {string} Number from 0.8 to 3, or an empty string when none is usable.
  */
 function getLineHeightAttributeValue(value) {
-	if (value && typeof value === 'object') {
-		return getLineHeightAttributeValue(value.value || value.slug || '');
-	}
-
-	if (!value) {
-		return '';
-	}
-
-	const normalized = getLineHeightToken(value);
-	const tokenValue = LINE_HEIGHT_TOKEN_VALUES[normalized];
-
-	if (tokenValue) {
-		return tokenValue;
-	}
-
-	const parsed = parseFloat(normalized);
-
-	if (Number.isNaN(parsed)) {
-		return '';
-	}
-
-	return String(Math.min(Math.max(parsed, 0.8), 3));
-}
-
-/**
- * Reduce a reference to a line height preset to its slug.
- *
- * @param {string|number|Object} value Line height.
- * @return {string} Slug, or the value in lowercase when it is not a preset.
- */
-function getLineHeightToken(value) {
-	const normalized = String(value).trim().toLowerCase();
-	const presetMatch =
-		normalized.match(/^var:preset\|line-height\|([a-z0-9-]+)$/i) ||
-		normalized.match(/^var\(--wp--preset--line-height--([a-z0-9-]+)\)$/i);
-
-	return presetMatch ? presetMatch[1] : normalized;
+	return String(getClampedNumber(value, '', 0.8, 3));
 }
 
 /**
@@ -661,29 +594,6 @@ function getCardWidthValue(attributes) {
 	}
 
 	return DEFAULT_PRESENTATION_ATTRIBUTES.imageWidthValue;
-}
-
-/**
- * Get the space between cards, from the block spacing setting or the older gridGap attribute.
- *
- * @param {Object} attributes Block attributes.
- * @return {string} CSS gap.
- */
-function getCardGapValue(attributes) {
-	const blockGap = getBlockGapValue(attributes);
-
-	if (blockGap) {
-		return blockGap;
-	}
-
-	return (
-		getClampedNumber(
-			attributes.gridGap,
-			DEFAULT_PRESENTATION_ATTRIBUTES.gridGap,
-			0,
-			4
-		) + 'rem'
-	);
 }
 
 /**
@@ -1008,9 +918,11 @@ function getPresentationStyle(attributes, editorSettings = {}) {
 			FONT_WEIGHT_OPTIONS,
 			'800'
 		),
-		'--ran-shop-teaser-for-ecwid--title-line-height': getLineHeightValue(
+		'--ran-shop-teaser-for-ecwid--title-line-height': getClampedNumber(
 			attributes.titleLineHeight,
-			1.18
+			1.18,
+			0.8,
+			3
 		),
 		'--ran-shop-teaser-for-ecwid--title-text-transform': getOptionValue(
 			attributes.titleTransform,
@@ -1031,28 +943,16 @@ function getPresentationStyle(attributes, editorSettings = {}) {
 			FONT_WEIGHT_OPTIONS,
 			'400'
 		),
-		'--ran-shop-teaser-for-ecwid--price-line-height': getLineHeightValue(
+		'--ran-shop-teaser-for-ecwid--price-line-height': getClampedNumber(
 			attributes.priceLineHeight,
-			1.4
+			1.4,
+			0.8,
+			3
 		),
 	};
 
 	if (blockGap) {
 		styles['--ran-shop-teaser-for-ecwid--gap'] = blockGap;
-	} else if (
-		Number.isFinite(Number.parseFloat(attributes.gridGap)) &&
-		Math.abs(
-			Number.parseFloat(attributes.gridGap) -
-				DEFAULT_PRESENTATION_ATTRIBUTES.gridGap
-		) > 0.0001
-	) {
-		styles['--ran-shop-teaser-for-ecwid--gap'] =
-			getClampedNumber(
-				attributes.gridGap,
-				DEFAULT_PRESENTATION_ATTRIBUTES.gridGap,
-				0,
-				4
-			) + 'rem';
 	}
 
 	if (titleColor) {
@@ -1119,8 +1019,6 @@ function EcwidProductGridEdit(props) {
 	 */
 	function resetDimensionSettings() {
 		props.setAttributes({
-			gridGap: DEFAULT_PRESENTATION_ATTRIBUTES.gridGap,
-			imageWidth: DEFAULT_PRESENTATION_ATTRIBUTES.imageWidth,
 			imageWidthValue: DEFAULT_PRESENTATION_ATTRIBUTES.imageWidthValue,
 			style: getStyleWithoutSpacingValues(attributes, [
 				'blockGap',
@@ -1752,8 +1650,6 @@ function DimensionsToolsPanel(props) {
 				onChange(value) {
 					if (!value) {
 						props.setAttributes({
-							imageWidth:
-								DEFAULT_PRESENTATION_ATTRIBUTES.imageWidth,
 							imageWidthValue:
 								DEFAULT_PRESENTATION_ATTRIBUTES.imageWidthValue,
 						});
@@ -1772,14 +1668,13 @@ function DimensionsToolsPanel(props) {
 			el(CardGapControl, {
 				label: cardGapLabel,
 				value: getLengthControlValue(
-					getCardGapValue(attributes),
-					DEFAULT_PRESENTATION_ATTRIBUTES.gridGap + 'rem',
+					getBlockGapValue(attributes),
+					DEFAULT_CARD_GAP,
 					CARD_SPACING_UNITS
 				),
 				onChange(value) {
 					if (!value) {
 						props.setAttributes({
-							gridGap: DEFAULT_PRESENTATION_ATTRIBUTES.gridGap,
 							style: getStyleWithSpacingValue(
 								attributes,
 								'blockGap',
@@ -2412,7 +2307,7 @@ function TypographyToolsPanel(props) {
 				},
 				isShownByDefault: false,
 				label: __(
-					'Product title font weight',
+					'Product title appearance',
 					'ran-shop-teaser-for-ecwid'
 				),
 				onDeselect() {
@@ -2425,11 +2320,11 @@ function TypographyToolsPanel(props) {
 				},
 				panelId,
 			},
-			el(FontWeightControl, {
+			el(AppearanceControl, {
 				fontStyle: attributes.titleFontStyle || undefined,
 				fontWeight: attributes.titleFontWeight || undefined,
 				label: __(
-					'Product title font weight',
+					'Product title appearance',
 					'ran-shop-teaser-for-ecwid'
 				),
 				onChange(value) {
@@ -2563,7 +2458,7 @@ function TypographyToolsPanel(props) {
 					);
 				},
 				isShownByDefault: false,
-				label: __('Pricing font weight', 'ran-shop-teaser-for-ecwid'),
+				label: __('Pricing appearance', 'ran-shop-teaser-for-ecwid'),
 				onDeselect() {
 					props.setAttributes({
 						priceFontStyle:
@@ -2574,10 +2469,10 @@ function TypographyToolsPanel(props) {
 				},
 				panelId,
 			},
-			el(FontWeightControl, {
+			el(AppearanceControl, {
 				fontStyle: attributes.priceFontStyle || undefined,
 				fontWeight: attributes.priceFontWeight || undefined,
-				label: __('Pricing font weight', 'ran-shop-teaser-for-ecwid'),
+				label: __('Pricing appearance', 'ran-shop-teaser-for-ecwid'),
 				onChange(value) {
 					props.setAttributes({
 						priceFontStyle: value.fontStyle || '',
@@ -2787,27 +2682,34 @@ function FontSizeControl(props) {
 }
 
 /**
- * Choose a font weight.
+ * Choose a font weight, and whether the text is italic.
  *
  * @param {Object}           props            Component props.
  * @param {string}           props.label      Visible label.
  * @param {string|undefined} props.fontStyle  Current font style.
  * @param {string|undefined} props.fontWeight Current font weight.
  * @param {Function}         props.onChange   Called with an object that has fontStyle and fontWeight.
- * @return {Object} Font weight setting.
+ * @return {Object} Appearance setting.
  */
-function FontWeightControl(props) {
+function AppearanceControl(props) {
 	return el(
 		'div',
-		{ className: 'ran-shop-teaser-for-ecwid-editor__typography-field' },
+		{
+			// WordPress calls each of these menus "Appearance", so say which text this one is for.
+			'aria-label': props.label,
+			className: 'ran-shop-teaser-for-ecwid-editor__typography-field',
+			role: 'group',
+		},
 		el(FieldControlLabel, { label: props.label }),
 		el(FontAppearanceControl, {
-			hasFontStyles: false,
+			hasFontStyles: true,
 			hasFontWeights: true,
-			label: props.label,
 			size: '__unstable-large',
 			value: {
-				fontStyle: props.fontStyle,
+				// WordPress lists every weight with a style, so a saved weight on its own is a normal one.
+				fontStyle:
+					props.fontStyle ||
+					(props.fontWeight ? 'normal' : undefined),
 				fontWeight: props.fontWeight,
 			},
 			onChange: props.onChange,

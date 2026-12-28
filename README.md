@@ -66,7 +66,7 @@ On multisite, add `--network` to both `search-replace` commands.
 
 The list of categories includes any that you've hidden in your shop, so you can make a category only for this block. If the list can't be loaded, or your shop has 1,000 categories or more, you can enter the category's ID instead. Contributors always enter the ID, because the list is only for people who can publish posts.
 
-The block starts with your theme's fonts and colors, and shows product names in capitals. In its settings you can change the heading level and capitals of the names, the shape of the photos, the width of the cards, the space between them, and the size, weight and color of the names and prices.
+The block starts with your theme's fonts and colors, and shows product names in capitals. In its settings you can change the heading level and capitals of the names, the shape of the photos, the width of the cards, the space between them, and the size, weight and color of the names and prices. You can also make the names and prices italic.
 
 Your site keeps a copy of your products, so it can take about an hour to notice a change in Ecwid. To see it sooner, open the page in the editor, select the block and choose **Refresh Ecwid data**. The button is there for anyone who can publish posts.
 
