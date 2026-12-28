@@ -45,7 +45,7 @@ You see your real products in the editor while you do this.
 
 = If Ecwid can't be reached =
 
-Visitors see the last products the block loaded, for up to a week. They never see an error message. If there's nothing saved to show, the block stays empty for them.
+Visitors see the last products the block loaded, for up to a week. They never see an error message. If there's nothing saved to show, the block stays empty for them, unless a developer has supplied backup products in code.
 
 = What you need =
 
@@ -129,6 +129,8 @@ The block's script is minified. Its [readable source](https://github.com/Rockets
 * When Ecwid is slow, your visitors wait less time for the page.
 * The category list and the refresh button are now only for people who can publish posts. Contributors can enter a category's ID, and still see a preview.
 * If Ecwid isn't set up yet, the editor says so, instead of saying that a request failed.
-* Two settings in the editor have clearer names.
+* The setting for how long your site keeps products has a clearer name.
+* A developer can now supply backup products for a category that's empty or sold out, as well as for when Ecwid can't be reached. The editor tells you when they're showing.
+* The "Allow filter-provided fallback products" setting is gone. If code on your site supplies products, they're always used when they're needed.
 
 See the [full history](https://github.com/RocketsAreNostalgic/ran-shop-teaser-for-ecwid/blob/main/CHANGELOG.md) on GitHub.
