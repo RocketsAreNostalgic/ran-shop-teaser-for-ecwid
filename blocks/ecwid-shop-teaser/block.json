@@ -67,14 +67,6 @@
 			"type": "string",
 			"default": "center"
 		},
-		"textColor": {
-			"type": "string",
-			"default": ""
-		},
-		"descriptionColor": {
-			"type": "string",
-			"default": ""
-		},
 		"titleColor": {
 			"type": "string",
 			"default": ""

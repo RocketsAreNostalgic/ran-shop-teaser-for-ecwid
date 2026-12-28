@@ -261,9 +261,7 @@ const DEFAULT_PRESENTATION_ATTRIBUTES = {
 	imageWidth: 18,
 	imageWidthValue: '18rem',
 	textAlign: 'center',
-	textColor: '',
 	titleColor: '',
-	descriptionColor: '',
 	titleSize: 'medium',
 	titleCustomSize: 0,
 	titleFontStyle: '',
@@ -975,10 +973,8 @@ function getPresentationStyle(attributes, editorSettings = {}) {
 		DEFAULT_PRICE_FONT_SIZE_PRESET
 	);
 	const imageMarginInline = getImageMarginInline(textAlign);
-	const legacyTextColor = attributes.textColor || '';
-	const titleColor =
-		attributes.titleColor || attributes.descriptionColor || legacyTextColor;
-	const priceColor = attributes.priceColor || legacyTextColor;
+	const titleColor = attributes.titleColor;
+	const priceColor = attributes.priceColor;
 	const blockGap = getBlockGapValue(attributes);
 
 	const styles = {
@@ -1151,9 +1147,7 @@ function EcwidProductGridEdit(props) {
 	function resetTypographySettings() {
 		props.setAttributes({
 			textAlign: DEFAULT_PRESENTATION_ATTRIBUTES.textAlign,
-			textColor: DEFAULT_PRESENTATION_ATTRIBUTES.textColor,
 			titleColor: DEFAULT_PRESENTATION_ATTRIBUTES.titleColor,
-			descriptionColor: DEFAULT_PRESENTATION_ATTRIBUTES.descriptionColor,
 			titleSize: DEFAULT_PRESENTATION_ATTRIBUTES.titleSize,
 			titleCustomSize: DEFAULT_PRESENTATION_ATTRIBUTES.titleCustomSize,
 			titleFontStyle: DEFAULT_PRESENTATION_ATTRIBUTES.titleFontStyle,
@@ -2301,20 +2295,13 @@ function TypographyToolsPanel(props) {
 			ToolsPanelItem,
 			{
 				hasValue() {
-					return (
-						!!attributes.titleColor ||
-						!!attributes.descriptionColor ||
-						!!attributes.textColor
-					);
+					return !!attributes.titleColor;
 				},
 				isShownByDefault: false,
 				label: __('Product title color', 'ran-shop-teaser-for-ecwid'),
 				onDeselect() {
 					props.setAttributes({
 						titleColor: DEFAULT_PRESENTATION_ATTRIBUTES.titleColor,
-						descriptionColor:
-							DEFAULT_PRESENTATION_ATTRIBUTES.descriptionColor,
-						textColor: DEFAULT_PRESENTATION_ATTRIBUTES.textColor,
 					});
 				},
 				panelId,
@@ -2323,10 +2310,7 @@ function TypographyToolsPanel(props) {
 				colors: colorPalette,
 				label: __('Product title color', 'ran-shop-teaser-for-ecwid'),
 				value: getColorControlValue(
-					attributes.titleColor ||
-						attributes.descriptionColor ||
-						attributes.textColor ||
-						'',
+					attributes.titleColor || '',
 					colorPalette
 				),
 				onChange(value) {
@@ -2507,14 +2491,13 @@ function TypographyToolsPanel(props) {
 			ToolsPanelItem,
 			{
 				hasValue() {
-					return !!attributes.priceColor || !!attributes.textColor;
+					return !!attributes.priceColor;
 				},
 				isShownByDefault: false,
 				label: __('Pricing color', 'ran-shop-teaser-for-ecwid'),
 				onDeselect() {
 					props.setAttributes({
 						priceColor: DEFAULT_PRESENTATION_ATTRIBUTES.priceColor,
-						textColor: DEFAULT_PRESENTATION_ATTRIBUTES.textColor,
 					});
 				},
 				panelId,
@@ -2523,7 +2506,7 @@ function TypographyToolsPanel(props) {
 				colors: colorPalette,
 				label: __('Pricing color', 'ran-shop-teaser-for-ecwid'),
 				value: getColorControlValue(
-					attributes.priceColor || attributes.textColor || '',
+					attributes.priceColor || '',
 					colorPalette
 				),
 				onChange(value) {

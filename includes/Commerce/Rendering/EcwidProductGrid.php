@@ -120,9 +120,7 @@ final class EcwidProductGrid {
 			'imageWidth'            => self::normalize_float( $attributes['imageWidth'] ?? 18, 18, 0, 100 ),
 			'imageWidthValue'       => self::spacing_value( $attributes['imageWidthValue'] ?? '18rem' ),
 			'textAlign'             => self::allowlisted_value( $attributes['textAlign'] ?? 'center', array( 'left', 'center', 'right' ), 'center' ),
-			'textColor'             => self::normalize_css_color( $attributes['textColor'] ?? '' ),
 			'titleColor'            => self::normalize_css_color( $attributes['titleColor'] ?? '' ),
-			'descriptionColor'      => self::normalize_css_color( $attributes['descriptionColor'] ?? '' ),
 			'titleSize'             => self::font_size_slug( $attributes['titleSize'] ?? 'medium', 'medium' ),
 			'titleCustomSize'       => self::normalize_float( $attributes['titleCustomSize'] ?? 0, 0, 0, 96 ),
 			'titleFontStyle'        => self::allowlisted_value( $attributes['titleFontStyle'] ?? '', array( '', 'normal', 'italic' ), '' ),
@@ -187,17 +185,12 @@ final class EcwidProductGrid {
 			$styles[] = '--ran-ecwid-shop-teaser--gap: ' . $attributes['gridGap'] . 'rem';
 		}
 
-		$title_color = '' !== $attributes['titleColor']
-			? $attributes['titleColor']
-			: ( '' !== $attributes['descriptionColor'] ? $attributes['descriptionColor'] : $attributes['textColor'] );
-		$price_color = '' !== $attributes['priceColor'] ? $attributes['priceColor'] : $attributes['textColor'];
-
-		if ( '' !== $title_color ) {
-			$styles[] = '--ran-ecwid-shop-teaser--title-color: ' . $title_color;
+		if ( '' !== $attributes['titleColor'] ) {
+			$styles[] = '--ran-ecwid-shop-teaser--title-color: ' . $attributes['titleColor'];
 		}
 
-		if ( '' !== $price_color ) {
-			$styles[] = '--ran-ecwid-shop-teaser--price-color: ' . $price_color;
+		if ( '' !== $attributes['priceColor'] ) {
+			$styles[] = '--ran-ecwid-shop-teaser--price-color: ' . $attributes['priceColor'];
 		}
 
 		$styles = array_merge(

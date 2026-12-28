@@ -71,21 +71,22 @@ class RAN_Ecwid_Shop_Teaser_Product_Grid_Test extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Preserve legacy descriptionColor values and emit one accessible product link.
+	 * Use the chosen title and price colors, and give each product one accessible link.
 	 *
 	 * @return void
 	 */
-	public function test_renders_legacy_title_colour_and_single_product_link() {
+	public function test_renders_chosen_colors_and_a_single_product_link() {
 		add_filter( 'ran_ecwid_shop_teaser_static_fallback_products', array( $this, 'fallback_products' ) );
 
 		$markup = do_blocks(
-			'<!-- wp:ran/ecwid-shop-teaser {"categoryId":1,"showUnavailable":true,"descriptionColor":"#123456"} /-->'
+			'<!-- wp:ran/ecwid-shop-teaser {"categoryId":1,"showUnavailable":true,"titleColor":"#123456","priceColor":"#654321"} /-->'
 		);
 
 		remove_filter( 'ran_ecwid_shop_teaser_static_fallback_products', array( $this, 'fallback_products' ) );
 
 		$this->assertSame( 1, substr_count( $markup, '<a ' ) );
 		$this->assertStringContainsString( '--ran-ecwid-shop-teaser--title-color: #123456', $markup );
+		$this->assertStringContainsString( '--ran-ecwid-shop-teaser--price-color: #654321', $markup );
 		$this->assertStringContainsString( 'ran-ecwid-shop-teaser-card--unavailable', $markup );
 		$this->assertStringContainsString( 'Unavailable', $markup );
 	}
