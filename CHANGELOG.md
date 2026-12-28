@@ -1,5 +1,26 @@
 # Changelog
 
+## [1.4.0](https://github.com/RocketsAreNostalgic/ran-shop-teaser-for-ecwid/compare/v1.3.2...v1.4.0) (2026-12-28)
+
+
+### Features
+
+* **block:** let titles and prices be italic ([#93](https://github.com/RocketsAreNostalgic/ran-shop-teaser-for-ecwid/issues/93)) ([d1afc6b](https://github.com/RocketsAreNostalgic/ran-shop-teaser-for-ecwid/commit/d1afc6b91a2a4e71ca04908dc3f93e67b3d6991c))
+* **block:** simplify the settings and photo descriptions ([#94](https://github.com/RocketsAreNostalgic/ran-shop-teaser-for-ecwid/issues/94)) ([4b75a9b](https://github.com/RocketsAreNostalgic/ran-shop-teaser-for-ecwid/commit/4b75a9b49b8637270985195e5d9572f2da741b76))
+* **brand:** add the new logo, banner and block icon ([#75](https://github.com/RocketsAreNostalgic/ran-shop-teaser-for-ecwid/issues/75)) ([2acc7a8](https://github.com/RocketsAreNostalgic/ran-shop-teaser-for-ecwid/commit/2acc7a8398d2a211d3e353241f4e8ee361bc8b6a))
+* **editor:** choose an Ecwid category by name ([#68](https://github.com/RocketsAreNostalgic/ran-shop-teaser-for-ecwid/issues/68)) ([1bc6c4e](https://github.com/RocketsAreNostalgic/ran-shop-teaser-for-ecwid/commit/1bc6c4e01c96bd6ce8f43d54af9a52fb68efcab1))
+* **naming:** rename to RAN Shop Teaser for Ecwid ([#65](https://github.com/RocketsAreNostalgic/ran-shop-teaser-for-ecwid/issues/65)) ([49e4f47](https://github.com/RocketsAreNostalgic/ran-shop-teaser-for-ecwid/commit/49e4f4797c7463975e937b3675d49dbeeddbb3cf))
+* rename the block and filters to match the plugin ([#92](https://github.com/RocketsAreNostalgic/ran-shop-teaser-for-ecwid/issues/92)) ([1e9683a](https://github.com/RocketsAreNostalgic/ran-shop-teaser-for-ecwid/commit/1e9683a9e55926015e7885cef6bb45e24e266692))
+* use backup products whenever the grid would be empty ([#91](https://github.com/RocketsAreNostalgic/ran-shop-teaser-for-ecwid/issues/91)) ([31b5412](https://github.com/RocketsAreNostalgic/ran-shop-teaser-for-ecwid/commit/31b541272f3129d2725a515df49aafd43756b6f4))
+
+
+### Bug Fixes
+
+* **block:** keep the last row of products the same width ([#69](https://github.com/RocketsAreNostalgic/ran-shop-teaser-for-ecwid/issues/69)) ([e9b3916](https://github.com/RocketsAreNostalgic/ran-shop-teaser-for-ecwid/commit/e9b3916839ab1ac5df560c077799fd2c5db3f363))
+* **block:** show the latest products and set heading levels ([#88](https://github.com/RocketsAreNostalgic/ran-shop-teaser-for-ecwid/issues/88)) ([05cbe5b](https://github.com/RocketsAreNostalgic/ran-shop-teaser-for-ecwid/commit/05cbe5b263b669cabb16cd9d9917696703911e6b))
+* **editor:** show the setup steps when Ecwid isn't connected ([#90](https://github.com/RocketsAreNostalgic/ran-shop-teaser-for-ecwid/issues/90)) ([c69b6e4](https://github.com/RocketsAreNostalgic/ran-shop-teaser-for-ecwid/commit/c69b6e4eacefa3f729d32913cea662c40953ebf7))
+* **products:** stop showing sold-out categories ([#67](https://github.com/RocketsAreNostalgic/ran-shop-teaser-for-ecwid/issues/67)) ([e74065d](https://github.com/RocketsAreNostalgic/ran-shop-teaser-for-ecwid/commit/e74065d271b73e7d7d7f3fffffe16670686d2d44))
+
 ## [1.3.2](https://github.com/RocketsAreNostalgic/ran-ecwid-shop-teaser/compare/v1.3.1...v1.3.2) (2026-10-16)
 
 
