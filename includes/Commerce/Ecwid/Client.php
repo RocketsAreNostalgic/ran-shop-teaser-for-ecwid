@@ -52,12 +52,12 @@ final class Client {
 	}
 
 	/**
-	 * Decide how long to wait for Ecwid: longer in the admin area and the editor than on a visitor's page.
+	 * Decide how long to wait for Ecwid: longer in the admin area, the editor and scheduled tasks than on a visitor's page.
 	 *
 	 * @return int Seconds.
 	 */
 	public static function timeout(): int {
-		return is_admin() || wp_is_serving_rest_request() ? 10 : 3;
+		return is_admin() || wp_is_serving_rest_request() || wp_doing_cron() ? 10 : 3;
 	}
 
 	/**

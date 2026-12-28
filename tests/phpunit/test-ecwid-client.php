@@ -51,7 +51,7 @@ class RAN_Ecwid_Shop_Teaser_Ecwid_Client_Test extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Refuse redirects, and wait less on a visitor's page than in the admin area.
+	 * Refuse redirects, and wait less on a visitor's page than in scheduled tasks and the admin area.
 	 *
 	 * @return void
 	 */
@@ -81,10 +81,13 @@ class RAN_Ecwid_Shop_Teaser_Ecwid_Client_Test extends WP_UnitTestCase {
 		);
 
 		( new Client() )->search_products( array() );
+		add_filter( 'wp_doing_cron', '__return_true' );
+		( new Client() )->search_products( array() );
+		remove_filter( 'wp_doing_cron', '__return_true' );
 		set_current_screen( 'edit-post' );
 		( new Client() )->search_products( array() );
 
-		$this->assertSame( array( 0, 0 ), wp_list_pluck( $requests, 'redirection' ) );
-		$this->assertSame( array( 3, 10 ), wp_list_pluck( $requests, 'timeout' ) );
+		$this->assertSame( array( 0, 0, 0 ), wp_list_pluck( $requests, 'redirection' ) );
+		$this->assertSame( array( 3, 10, 10 ), wp_list_pluck( $requests, 'timeout' ) );
 	}
 }

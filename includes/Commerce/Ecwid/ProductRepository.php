@@ -622,7 +622,7 @@ final class ProductRepository {
 	 * @return string
 	 */
 	private function fresh_cache_key( array $query ): string {
-		return 'ran_ecwid_shop_teaser_' . md5( wp_json_encode( $query ) );
+		return 'ran_ecwid_shop_teaser_fresh_' . md5( wp_json_encode( $query ) );
 	}
 
 	/**
