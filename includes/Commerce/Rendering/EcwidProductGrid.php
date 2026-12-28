@@ -56,6 +56,7 @@ final class EcwidProductGrid {
 		ob_start();
 		?>
 		<div <?php echo $wrapper_attributes; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- get_block_wrapper_attributes() returns escaped attributes. ?>>
+			<?php $heading = 'h' . $attributes['headingLevel']; ?>
 			<?php foreach ( $products as $product ) : ?>
 				<?php
 				$is_available    = ! empty( $product['enabled'] ) && ! empty( $product['in_stock'] );
@@ -75,7 +76,7 @@ final class EcwidProductGrid {
 								loading="lazy"
 							/>
 						</span>
-						<h3 class="ran-ecwid-shop-teaser-card__title"><?php echo esc_html( $product['name'] ); ?></h3>
+						<<?php echo esc_html( $heading ); ?> class="ran-ecwid-shop-teaser-card__title"><?php echo esc_html( $product['name'] ); ?></<?php echo esc_html( $heading ); ?>>
 						<?php if ( '' !== $product['price'] ) : ?>
 							<p class="ran-ecwid-shop-teaser-card__price"><?php echo esc_html( $product['price'] ); ?></p>
 						<?php endif; ?>
@@ -105,6 +106,7 @@ final class EcwidProductGrid {
 			'sourceMode'            => 'category',
 			'categoryId'            => absint( $attributes['categoryId'] ?? 0 ),
 			'limit'                 => min( 24, max( 1, absint( $attributes['limit'] ?? 12 ) ) ),
+			'headingLevel'          => self::allowlisted_value( (string) absint( $attributes['headingLevel'] ?? 3 ), array( '2', '3', '4', '5', '6' ), '3' ),
 			'showUnavailable'       => ! empty( $attributes['showUnavailable'] ),
 			'cacheTtl'              => max( 60, absint( $attributes['cacheTtl'] ?? 300 ) ),
 			'fallbackMode'          => sanitize_key( $attributes['fallbackMode'] ?? 'last-good-cache-static' ),

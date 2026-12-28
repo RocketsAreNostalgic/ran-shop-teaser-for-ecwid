@@ -62,7 +62,29 @@ final class EcwidPluginAdapter {
 			return false;
 		}
 
-		return $api->search_products( $params );
+		// The Ecwid plugin sets its own time limit, which can be too long for a visitor to wait.
+		$limit_timeout = static function ( $args ) {
+			$args['timeout'] = min( $args['timeout'], Client::timeout() );
+
+			return $args;
+		};
+
+		add_filter( 'http_request_args', $limit_timeout );
+		$result = $api->search_products( $params );
+		remove_filter( 'http_request_args', $limit_timeout );
+
+		return $result;
+	}
+
+	/**
+	 * Make the Ecwid plugin ask Ecwid again, instead of answering from its own cache.
+	 *
+	 * @return void
+	 */
+	public function expire_products(): void {
+		if ( class_exists( '\EcwidPlatform' ) && is_callable( array( '\EcwidPlatform', 'invalidate_products_cache_from' ) ) ) {
+			\EcwidPlatform::invalidate_products_cache_from();
+		}
 	}
 
 	/**

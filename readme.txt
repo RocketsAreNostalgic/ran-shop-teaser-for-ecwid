@@ -32,11 +32,12 @@ This block is for the step before that. It's only pictures, words and links, so 
 
 = Making it yours =
 
-The block starts with your theme's fonts and colors. You can:
+The block starts with your theme's fonts and colors, and shows product names in capitals. You can:
 
 * show from 1 to 24 products.
 * make the photos landscape, square or portrait, with square, soft or round corners.
-* change the size, color and weight of the names and prices.
+* change the size, color and weight of the names and prices, and turn off the capitals.
+* choose the heading level for product names, so they fit the order of headings on your page.
 * set the width of the cards and the space between them.
 * keep sold-out products on the page, marked "Unavailable".
 
@@ -44,11 +45,11 @@ You see your real products in the editor while you do this.
 
 = If Ecwid can't be reached =
 
-Visitors see the last products the block loaded, for at least a week. They never see an error message. If there's nothing saved to show, the block stays empty for them.
+Visitors see the last products the block loaded, for up to a week. They never see an error message. If there's nothing saved to show, the block stays empty for them.
 
 = What you need =
 
-You need an Ecwid shop on a plan that includes API access, which is how the block reads your products. You also need the official Ecwid plugin, connected to your shop.
+You need an Ecwid shop on a plan that includes API access, which is how the block reads your products. Most sites also need the official Ecwid plugin, connected to your shop. The exception is a site where a developer supplies your store ID and API token in code.
 
 The block doesn't add a shop page, a cart or a checkout. Ecwid still does all of that.
 
@@ -67,7 +68,7 @@ Check that it has a photo, because the block leaves out products without one. It
 
 = I changed a product. Why does my page still show the old one? =
 
-Your site keeps a copy of your products, so that it doesn't have to ask Ecwid every time someone visits. It can take about an hour to notice a change. To see it sooner, open the page in the editor, select the block and press **Refresh Ecwid data** in its settings. If the page was already open, reload it first. If your site has a caching plugin, you may need to clear that too.
+Your site keeps a copy of your products, so that it doesn't have to ask Ecwid every time someone visits. It can take about an hour to notice a change. To see it sooner, open the page in the editor, select the block and press **Refresh Ecwid data** in its settings. The button is there for anyone who can publish posts. If your site has a caching plugin, you may need to clear that too.
 
 = Can I choose products one by one? =
 
@@ -123,5 +124,11 @@ The block's script is minified. Its [readable source](https://github.com/Rockets
 * If everything in a category sells out or is removed, the old products no longer stay on the page.
 * Products in a short last row are now the same width as the ones above them.
 * If a category has nothing to show, the editor tells you what might be wrong.
+* **Refresh Ecwid data** now gets the latest products from Ecwid, even if the page has been open for a while.
+* Choose the heading level for product names, so they fit the order of headings on your page.
+* When Ecwid is slow, your visitors wait less time for the page.
+* The category list and the refresh button are now only for people who can publish posts. Contributors can enter a category's ID, and still see a preview.
+* If Ecwid isn't set up yet, the editor says so, instead of saying that a request failed.
+* Two settings in the editor have clearer names.
 
 See the [full history](https://github.com/RocketsAreNostalgic/ran-shop-teaser-for-ecwid/blob/main/CHANGELOG.md) on GitHub.

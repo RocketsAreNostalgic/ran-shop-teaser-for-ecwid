@@ -34,11 +34,11 @@ The plugin doesn't update itself. To update, upload the ZIP from a newer release
 2. In the block's settings, choose a category from **Ecwid category**. Your products should appear in the editor.
 3. Choose how many products to show, from 1 to 24.
 
-The list of categories includes any that you've hidden in your shop, so you can make a category only for this block. If the list can't be loaded, or your shop has 1,000 categories or more, you can enter the category's ID instead.
+The list of categories includes any that you've hidden in your shop, so you can make a category only for this block. If the list can't be loaded, or your shop has 1,000 categories or more, you can enter the category's ID instead. Contributors always enter the ID, because the list is only for people who can publish posts.
 
-The block starts with your theme's fonts and colors. In its settings you can change the shape of the photos, the width of the cards, the space between them, and the size, weight and color of the names and prices.
+The block starts with your theme's fonts and colors, and shows product names in capitals. In its settings you can change the heading level and capitals of the names, the shape of the photos, the width of the cards, the space between them, and the size, weight and color of the names and prices.
 
-Your site keeps a copy of your products, so it can take about an hour to notice a change in Ecwid. To see it sooner, open the page in the editor, select the block and choose **Refresh Ecwid data**. If the page was already open, reload it first.
+Your site keeps a copy of your products, so it can take about an hour to notice a change in Ecwid. To see it sooner, open the page in the editor, select the block and choose **Refresh Ecwid data**. The button is there for anyone who can publish posts.
 
 ## For developers
 
@@ -65,7 +65,7 @@ To style the block in your theme, use the classes that start with `ran-ecwid-sho
 - **Products that don't appear:** the block leaves out products without a photo. It also leaves out products that are sold out, unless you turn on **Show unavailable products**. If your Ecwid settings hide sold-out products across the whole shop, they stay hidden here too.
 - **Choosing products:** you choose a category, not single products. Each block has one category, and a page can have more than one block.
 - **No shop pages:** the block doesn't add a shop page, a cart or a checkout. Ecwid still does all of that.
-- **If Ecwid can't be reached:** visitors see the last products the block loaded, for at least a week. After that, or if nothing was saved, they see nothing. They never see an error, but people who can edit posts see a message that says why the block is empty.
+- **If Ecwid can't be reached:** visitors see the last products the block loaded, for up to a week. After that, or if nothing was saved, they see nothing. They never see an error, but people who can edit posts see a message that says why the block is empty.
 - **On multisite:** each site shows products from the shop in its own Ecwid settings.
 - **Deleting the plugin:** the products disappear from your pages, and your shop doesn't change. The plugin has no settings to remove, and its saved copies expire by themselves.
 - **Privacy:** your site sends Ecwid your store ID, your API token, the category, how many products to show and the address of your shop page. When you edit the block, it also asks for the names of your categories. It doesn't send anything about your visitors, and it never shows them the token. Product photos load straight from the address Ecwid gives for each one, so each visitor's browser contacts that server, which can see their IP address. You're responsible for your own Ecwid account and for telling your visitors about this. See Ecwid's [terms of service](https://www.ecwid.com/terms-of-service) and [privacy policy](https://www.ecwid.com/privacy-policy).

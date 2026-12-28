@@ -63,7 +63,7 @@ class RAN_Ecwid_Shop_Teaser_Category_List_Test extends WP_UnitTestCase {
 		return array(
 			'headers'  => array(),
 			'body'     => (string) wp_json_encode(
-				array( 'items' => array_slice( (array) $this->categories, absint( $query['offset'] ), absint( $query['limit'] ) ) )
+				array( 'items' => array_slice( (array) $this->categories, absint( $query['offset'] ?? 0 ), absint( $query['limit'] ) ) )
 			),
 			'response' => array(
 				'code'    => null === $this->categories ? 503 : 200,
@@ -117,7 +117,7 @@ class RAN_Ecwid_Shop_Teaser_Category_List_Test extends WP_UnitTestCase {
 			),
 		);
 
-		$response = $this->request_as( 'contributor' );
+		$response = $this->request_as( 'author' );
 
 		$this->assertSame( 200, $response->get_status() );
 		$this->assertSame(
@@ -213,12 +213,53 @@ class RAN_Ecwid_Shop_Teaser_Category_List_Test extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Keep the list away from people who can't edit posts.
+	 * Say that the setup is unfinished, not that the server broke, when there are no credentials.
 	 *
 	 * @return void
 	 */
-	public function test_subscribers_cannot_read_the_list() {
-		$this->assertSame( 403, $this->request_as( 'subscriber' )->get_status() );
+	public function test_reports_an_unfinished_setup() {
+		add_filter( 'ran_ecwid_shop_teaser_token', '__return_empty_string', 20 );
+		$response = $this->request_as( 'editor' );
+
+		$this->assertSame( 409, $response->get_status() );
+		$this->assertStringContainsString( 'Activate and configure the official Ecwid plugin', $response->get_data()['message'] );
 		$this->assertSame( array(), $this->urls );
+	}
+
+	/**
+	 * Roles, and whether each may use the preview, and the refresh button and category list.
+	 *
+	 * @return array<string,array{0:string,1:int,2:int}>
+	 */
+	public function roles() {
+		return array(
+			'subscriber'  => array( 'subscriber', 403, 403 ),
+			'contributor' => array( 'contributor', 200, 403 ),
+			'author'      => array( 'author', 200, 200 ),
+		);
+	}
+
+	/**
+	 * Keep the list and refresh for people who can publish, and the preview for people who can edit.
+	 *
+	 * @dataProvider roles
+	 *
+	 * @param string $role User role.
+	 * @param int    $preview Expected status of the preview request.
+	 * @param int    $publish Expected status of the other two requests.
+	 * @return void
+	 */
+	public function test_requests_depend_on_what_a_person_can_do( $role, $preview, $publish ) {
+		$this->assertSame( $publish, $this->request_as( $role )->get_status() );
+
+		foreach ( array(
+			'preview' => $preview,
+			'refresh' => $publish,
+		) as $route => $status ) {
+			$request = new WP_REST_Request( 'POST', dirname( self::ROUTE ) . '/' . $route );
+			$request->set_param( 'categoryId', 7 );
+
+			$this->assertSame( $status, rest_do_request( $request )->get_status(), $route );
+		}
 	}
 }

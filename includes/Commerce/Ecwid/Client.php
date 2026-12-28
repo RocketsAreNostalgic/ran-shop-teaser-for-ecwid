@@ -52,6 +52,15 @@ final class Client {
 	}
 
 	/**
+	 * Decide how long to wait for Ecwid: longer in the admin area and the editor than on a visitor's page.
+	 *
+	 * @return int Seconds.
+	 */
+	public static function timeout(): int {
+		return is_admin() || wp_is_serving_rest_request() ? 10 : 3;
+	}
+
+	/**
 	 * Send an authenticated request and accept only a response that contains a list.
 	 *
 	 * The token goes in a header, so it never appears in the URL.
@@ -70,7 +79,8 @@ final class Client {
 				__(
 					'Activate and configure the official Ecwid plugin, or provide an Ecwid store ID and API token through the ran_ecwid_shop_teaser_store_id and ran_ecwid_shop_teaser_token filters.',
 					'ran-shop-teaser-for-ecwid'
-				)
+				),
+				array( 'status' => 409 )
 			);
 		}
 
@@ -91,11 +101,12 @@ final class Client {
 		$response = wp_remote_get(
 			$url,
 			array(
-				'headers' => array(
+				'headers'     => array(
 					'Authorization' => 'Bearer ' . $token,
 					'Accept'        => 'application/json',
 				),
-				'timeout' => 10,
+				'timeout'     => self::timeout(),
+				'redirection' => 0,
 			)
 		);
 

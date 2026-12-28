@@ -49,4 +49,42 @@ class RAN_Ecwid_Shop_Teaser_Ecwid_Client_Test extends WP_UnitTestCase {
 		$this->assertStringContainsString( 'ran_ecwid_shop_teaser_store_id', $result->get_error_message() );
 		$this->assertStringContainsString( 'ran_ecwid_shop_teaser_token', $result->get_error_message() );
 	}
+
+	/**
+	 * Refuse redirects, and wait less on a visitor's page than in the admin area.
+	 *
+	 * @return void
+	 */
+	public function test_requests_refuse_redirects_and_limit_the_wait() {
+		$requests = array();
+		add_filter(
+			'ran_ecwid_shop_teaser_store_id',
+			static function () {
+				return 123;
+			}
+		);
+		add_filter(
+			'ran_ecwid_shop_teaser_token',
+			static function () {
+				return 'test-token';
+			}
+		);
+		add_filter(
+			'pre_http_request',
+			static function ( $response, $request ) use ( &$requests ) {
+				$requests[] = $request;
+
+				return new WP_Error( 'test', 'No answer.' );
+			},
+			10,
+			2
+		);
+
+		( new Client() )->search_products( array() );
+		set_current_screen( 'edit-post' );
+		( new Client() )->search_products( array() );
+
+		$this->assertSame( array( 0, 0 ), wp_list_pluck( $requests, 'redirection' ) );
+		$this->assertSame( array( 3, 10 ), wp_list_pluck( $requests, 'timeout' ) );
+	}
 }

@@ -34,7 +34,7 @@ final class RestController {
 			array(
 				'methods'             => \WP_REST_Server::CREATABLE,
 				'callback'            => array( self::class, 'preview_product_grid' ),
-				'permission_callback' => array( self::class, 'can_refresh' ),
+				'permission_callback' => array( self::class, 'can_preview' ),
 				'args'                => self::route_args(),
 			)
 		);
@@ -104,12 +104,21 @@ final class RestController {
 	}
 
 	/**
-	 * Allow the routes only for people who can edit posts, because they use the shop's API access.
+	 * Allow the preview for people who can edit posts, because it uses the shop's API access.
+	 *
+	 * @return bool
+	 */
+	public static function can_preview(): bool {
+		return current_user_can( 'edit_posts' );
+	}
+
+	/**
+	 * Allow the refresh button and category list for people who can publish.
 	 *
 	 * @return bool
 	 */
 	public static function can_refresh(): bool {
-		return current_user_can( 'edit_posts' );
+		return current_user_can( 'publish_posts' );
 	}
 
 	/**
@@ -126,7 +135,7 @@ final class RestController {
 	}
 
 	/**
-	 * Discard this plugin's saved copy for one set of block settings, and load the products again.
+	 * Discard the saved copies for one set of block settings, and load the products again.
 	 *
 	 * @param \WP_REST_Request $request Request with the block's settings.
 	 * @return \WP_REST_Response

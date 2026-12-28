@@ -100,7 +100,7 @@ final class ProductRepository {
 	}
 
 	/**
-	 * Discard the fresh copy and any recent failure, and load the products again.
+	 * Discard the fresh copy, the Ecwid plugin's copy and any recent failure, and load the products again.
 	 *
 	 * The last good products are kept, in case Ecwid can't be reached.
 	 *
@@ -120,6 +120,7 @@ final class ProductRepository {
 
 		delete_transient( $this->fresh_cache_key( $query ) );
 		delete_transient( $this->negative_cache_key( $query ) );
+		$this->adapter->expire_products();
 
 		return $this->load_product_cards( $query, $attributes );
 	}
@@ -138,7 +139,7 @@ final class ProductRepository {
 		$products = $this->fetch_product_cards( $query );
 
 		if ( is_array( $products ) ) {
-			$ttl = max( 60, absint( $attributes['cacheTtl'] ?? 300 ) );
+			$ttl = min( DAY_IN_SECONDS, max( MINUTE_IN_SECONDS, absint( $attributes['cacheTtl'] ?? 300 ) ) );
 			set_transient( $this->fresh_cache_key( $query ), $products, $ttl );
 
 			if ( empty( $products ) ) {
@@ -263,7 +264,7 @@ final class ProductRepository {
 	}
 
 	/**
-	 * Describe a failed request to editors, with the HTTP status when there is one.
+	 * Describe a failed request to editors, with the HTTP status when there is one, or say what's left to set up.
 	 *
 	 * @param \WP_Error $error Reason the request failed.
 	 * @return string
@@ -272,6 +273,10 @@ final class ProductRepository {
 		$data        = $error->get_error_data();
 		$status_code = is_array( $data ) && isset( $data['status'] ) ? absint( $data['status'] ) : 0;
 		$message     = $error->get_error_message();
+
+		if ( 'ran_ecwid_shop_teaser_missing_credentials' === $error->get_error_code() ) {
+			return $message;
+		}
 
 		if ( 0 < $status_code ) {
 			return sprintf(
