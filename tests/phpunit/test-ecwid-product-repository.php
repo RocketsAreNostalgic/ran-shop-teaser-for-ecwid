@@ -316,6 +316,7 @@ class RAN_Ecwid_Shop_Teaser_Product_Repository_Test extends WP_UnitTestCase {
 			'one bare product'  => array( $card ),
 			'a missing address' => array( array( array_diff_key( $card, array( 'url' => '' ) ) ) ),
 			'a list as a name'  => array( array( array( 'name' => array( 'Backup' ) ) + $card ) ),
+			'disabled'          => array( array( array( 'enabled' => false ) + $card ) ),
 			'an object as name' => array( array( array( 'name' => new stdClass() ) + $card ) ),
 		);
 	}
@@ -341,6 +342,78 @@ class RAN_Ecwid_Shop_Teaser_Product_Repository_Test extends WP_UnitTestCase {
 
 		$this->assertSame( array(), $result['products'] );
 		$this->assertStringContainsString( 'no products to show', $result['message'] );
+	}
+
+	/**
+	 * Show no more backup products than the block's limit, without counting ones that can't be used.
+	 *
+	 * @return void
+	 */
+	public function test_backup_products_respect_the_limit() {
+		add_filter(
+			'ran_ecwid_shop_teaser_static_fallback_products',
+			static function () {
+				$cards = array( array( 'name' => 'No address' ) );
+
+				for ( $number = 1; $number <= 6; $number++ ) {
+					$cards[] = array(
+						'name'      => 'Backup ' . $number,
+						'image_url' => 'https://example.com/backup.jpg',
+						'url'       => 'https://example.com/backup/',
+					);
+				}
+
+				return $cards;
+			}
+		);
+		$this->response = $this->response( '{"items":[],"total":0}' );
+
+		$result = ( new ProductRepository() )->get_product_cards( self::ATTRIBUTES );
+
+		$this->assertSame( array( 'Backup 1', 'Backup 2', 'Backup 3', 'Backup 4' ), wp_list_pluck( $result['products'], 'name' ) );
+	}
+
+	/**
+	 * Never show disabled products, and show sold-out ones only when the block shows unavailable products.
+	 *
+	 * @return void
+	 */
+	public function test_disabled_products_never_show() {
+		$url = '';
+		add_filter(
+			'pre_http_request',
+			static function ( $response, $args, $request_url ) use ( &$url ) {
+				$url = $request_url;
+
+				return $response;
+			},
+			20,
+			3
+		);
+		$items = array();
+
+		foreach ( array( array( 'Off', false, true ), array( 'Off and sold out', false, false ), array( 'Sold out', true, false ), array( 'Poster', true, true ) ) as $index => $product ) {
+			$items[] = array(
+				'id'       => $index + 1,
+				'name'     => $product[0],
+				'enabled'  => $product[1],
+				'inStock'  => $product[2],
+				'imageUrl' => 'https://example.com/poster.jpg',
+				'url'      => 'https://example.com/poster/',
+			);
+		}
+
+		$this->response = $this->response( (string) wp_json_encode( array( 'items' => $items ) ) );
+		$repository     = new ProductRepository();
+
+		$this->assertSame( array( 'Poster' ), wp_list_pluck( $repository->get_product_cards( self::ATTRIBUTES )['products'], 'name' ) );
+
+		$result = $repository->get_product_cards( array( 'showUnavailable' => true ) + self::ATTRIBUTES );
+		$this->assertSame( array( 'Sold out', 'Poster' ), wp_list_pluck( $result['products'], 'name' ) );
+
+		// Ecwid leaves disabled products out itself, so they don't use up the limit.
+		$this->assertStringContainsString( 'enabled=true', $url );
+		$this->assertStringNotContainsString( 'inStock', explode( '&responseFields', $url )[0] );
 	}
 
 	/**

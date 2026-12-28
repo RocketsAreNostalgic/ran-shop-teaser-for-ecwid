@@ -95,13 +95,13 @@ function example_backup_products( $products, $query, $attributes, $reason ) {
 add_filter( 'ran_ecwid_shop_teaser_static_fallback_products', 'example_backup_products', 10, 4 );
 ```
 
-Each product needs a `name`, an `image_url` and a `url`, and is left out without them. You can also set its `id`, `price`, `image_alt`, `enabled` and `in_stock`. Backup products aren't saved, so real ones return as soon as the block gets some from Ecwid. In the editor, a message above the preview says when they're showing.
+Each product needs a `name`, an `image_url` and a `url`, and is left out without them. You can also set its `id`, `price`, `image_alt`, `enabled` and `in_stock`. A product with `enabled` set to `false` is left out too. The block shows no more than its **Maximum products** setting. Backup products aren't saved, so real ones return as soon as the block gets some from Ecwid. In the editor, a message above the preview says when they're showing.
 
 To style the block in your theme, use the classes that start with `ran-ecwid-shop-teaser`.
 
 ## Limits worth knowing first
 
-- **Products that don't appear:** the block leaves out products without a photo. It also leaves out products that are sold out, unless you turn on **Show unavailable products**. If your Ecwid settings hide sold-out products across the whole shop, they stay hidden here too.
+- **Products that don't appear:** the block leaves out products without a photo, and products that are turned off in Ecwid. It also leaves out products that are sold out, unless you turn on **Show unavailable products**. If your Ecwid settings hide sold-out products across the whole shop, they stay hidden here too.
 - **Choosing products:** you choose a category, not single products. Each block has one category, and a page can have more than one block.
 - **No shop pages:** the block doesn't add a shop page, a cart or a checkout. Ecwid still does all of that.
 - **If Ecwid can't be reached:** visitors see the last products the block loaded, for up to a week. After that, or if nothing was saved, they see nothing, unless your code supplies [backup products](#backup-products). They never see an error, but people who can edit posts see a message that says why the block is empty.

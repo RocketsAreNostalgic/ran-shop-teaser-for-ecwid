@@ -122,6 +122,7 @@ The block's script is minified. Its [readable source](https://github.com/Rockets
 
 * Choose a category by its name instead of typing its ID. The list includes categories you've hidden in your shop.
 * If everything in a category sells out or is removed, the old products no longer stay on the page.
+* Products that are turned off in Ecwid never show, even if you turn on **Show unavailable products**. Before, they could show as "Unavailable", and take the place of products people can buy.
 * Products in a short last row are now the same width as the ones above them.
 * If a category has nothing to show, the editor tells you what might be wrong.
 * **Refresh Ecwid data** now gets the latest products from Ecwid, even if the page has been open for a while.

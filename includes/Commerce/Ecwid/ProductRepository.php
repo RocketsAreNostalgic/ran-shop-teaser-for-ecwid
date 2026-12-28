@@ -170,7 +170,7 @@ final class ProductRepository {
 		$message = '';
 
 		if ( empty( $products ) ) {
-			$message  = __( 'This category has no products to show. Products need a photo, and must be in stock unless you show unavailable products.', 'ran-shop-teaser-for-ecwid' );
+			$message  = __( 'This category has no products to show. Products need a photo, must be turned on in Ecwid, and must be in stock unless you show unavailable products.', 'ran-shop-teaser-for-ecwid' );
 			$products = $this->static_fallback_products( $query, $attributes, 'empty' );
 			$source   = empty( $products ) ? $source : 'filter-fallback';
 		}
@@ -333,10 +333,10 @@ final class ProductRepository {
 		$params = array(
 			'category' => $query['category'],
 			'limit'    => $query['limit'],
+			'enabled'  => 'true',
 		);
 
 		if ( empty( $query['show_unavailable'] ) ) {
-			$params['enabled'] = 'true';
 			$params['inStock'] = 'true';
 		}
 
@@ -375,8 +375,8 @@ final class ProductRepository {
 	/**
 	 * Turn one Ecwid product into a card.
 	 *
-	 * A product needs an ID, a name, a photo and an address. Sold-out and disabled
-	 * products are left out unless the block shows unavailable ones.
+	 * A product needs an ID, a name, a photo and an address. Disabled products are
+	 * always left out, and so are sold-out ones unless the block shows unavailable products.
 	 *
 	 * @param mixed                                                            $product Product from Ecwid, which should be an object.
 	 * @param array{store_id:int,category:int,limit:int,show_unavailable:bool} $query Normalized query.
@@ -389,11 +389,11 @@ final class ProductRepository {
 		// phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- Ecwid API response field.
 		$in_stock = ! isset( $product->inStock ) || (bool) $product->inStock;
 
-		if ( 0 >= $id || '' === $name ) {
+		if ( 0 >= $id || '' === $name || ! $enabled ) {
 			return array();
 		}
 
-		if ( empty( $query['show_unavailable'] ) && ( ! $enabled || ! $in_stock ) ) {
+		if ( empty( $query['show_unavailable'] ) && ! $in_stock ) {
 			return array();
 		}
 
@@ -544,7 +544,7 @@ final class ProductRepository {
 		 */
 		$products = apply_filters( 'ran_ecwid_shop_teaser_static_fallback_products', array(), $query, $attributes, $reason );
 
-		return $this->normalize_product_cards( $products );
+		return array_slice( $this->normalize_product_cards( $products ), 0, $query['limit'] );
 	}
 
 	/**
@@ -575,7 +575,7 @@ final class ProductRepository {
 	 * Clean one card after filters have run, because a filter can return anything.
 	 *
 	 * @param mixed $product Card, which should be an array.
-	 * @return ProductCard|array{} Card, or an empty array when the name, photo or address is missing.
+	 * @return ProductCard|array{} Card, or an empty array when it's disabled or its name, photo or address is missing.
 	 */
 	private function normalize_product_card( $product ): array {
 		if ( ! is_array( $product ) ) {
@@ -587,8 +587,9 @@ final class ProductRepository {
 		$name      = sanitize_text_field( (string) ( $product['name'] ?? '' ) );
 		$image_url = esc_url_raw( (string) ( $product['image_url'] ?? '' ) );
 		$url       = esc_url_raw( (string) ( $product['url'] ?? '' ) );
+		$enabled   = ! isset( $product['enabled'] ) || (bool) $product['enabled'];
 
-		if ( '' === $name || '' === $image_url || '' === $url ) {
+		if ( ! $enabled || '' === $name || '' === $image_url || '' === $url ) {
 			return array();
 		}
 
@@ -605,7 +606,7 @@ final class ProductRepository {
 			'image_url' => $image_url,
 			'image_alt' => $image_alt,
 			'url'       => $url,
-			'enabled'   => ! isset( $product['enabled'] ) || (bool) $product['enabled'],
+			'enabled'   => $enabled,
 			'in_stock'  => ! isset( $product['in_stock'] ) || (bool) $product['in_stock'],
 		);
 	}
