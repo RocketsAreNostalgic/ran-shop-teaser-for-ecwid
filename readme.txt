@@ -98,8 +98,8 @@ The products disappear from your pages. Your shop doesn't change. The plugin has
 
 This plugin gets your products from Ecwid by Lightspeed.
 
-* **When the block needs up-to-date products,** your site sends Ecwid your store ID, your API token, the category, how many products to show and the address of your shop page. This happens when someone visits a page with the block, or edits one. The plugin doesn't send Ecwid anything about the visitor, and never shows them your token.
-* **When you choose a category in the editor,** your site also asks Ecwid for the names of your categories.
+* **When the block needs up-to-date products,** your site contacts Ecwid at `app.ecwid.com`. It sends your store ID, your API token, the category, how many products to show and the address of your shop page. This happens when someone visits a page with the block, or edits one. The plugin doesn't send Ecwid anything about the visitor, and never shows them your token.
+* **When you choose a category in the editor,** your site also asks `app.ecwid.com` for the names of your categories.
 * **When someone views the page,** their browser loads the product photos from the address Ecwid gives for each one, usually on Ecwid's servers. Like any image on another website, this shares their IP address with that server.
 
 You may need to mention this in your privacy policy. See Ecwid's [terms of service](https://www.ecwid.com/terms-of-service) and [privacy policy](https://www.ecwid.com/privacy-policy).
@@ -132,7 +132,8 @@ The block's script is minified. Its [readable source](https://github.com/Rockets
 * When Ecwid is slow, your visitors wait less time for the page.
 * The category list and the refresh button are now only for people who can publish posts. Contributors can enter a category's ID, and still see a preview.
 * If Ecwid isn't set up yet, the editor says so, instead of saying that a request failed.
-* The setting for how long your site keeps products has a clearer name.
+* The setting for how long this plugin keeps your products is gone. They're now always kept for five minutes. The official Ecwid plugin still keeps its own copy for longer.
+* Screen readers no longer say a product's name twice when its photo has no description of its own in Ecwid.
 * A developer can now supply backup products for a category that's empty or sold out, as well as for when Ecwid can't be reached. The editor tells you when they're showing.
 * The "Allow filter-provided fallback products" setting is gone. If code on your site supplies products, they're always used when they're needed.
 
