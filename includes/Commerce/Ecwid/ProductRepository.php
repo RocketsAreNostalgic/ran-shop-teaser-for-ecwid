@@ -138,7 +138,7 @@ final class ProductRepository {
 		$products = $this->fetch_product_cards( $query );
 
 		if ( is_array( $products ) ) {
-			$ttl = max( 60, absint( $attributes['cacheTtl'] ?? 300 ) );
+			$ttl = min( DAY_IN_SECONDS, max( MINUTE_IN_SECONDS, absint( $attributes['cacheTtl'] ?? 300 ) ) );
 			set_transient( $this->fresh_cache_key( $query ), $products, $ttl );
 
 			if ( empty( $products ) ) {

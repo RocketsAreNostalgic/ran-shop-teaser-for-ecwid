@@ -145,6 +145,38 @@ class RAN_Ecwid_Shop_Teaser_Product_Repository_Test extends WP_UnitTestCase {
 	}
 
 	/**
+	 * Requested times to keep products, and the times they should be kept.
+	 *
+	 * @return array<string,array{0:int,1:int}>
+	 */
+	public function cache_times() {
+		return array(
+			'too short' => array( 1, MINUTE_IN_SECONDS ),
+			'allowed'   => array( 600, 600 ),
+			'too long'  => array( YEAR_IN_SECONDS, DAY_IN_SECONDS ),
+		);
+	}
+
+	/**
+	 * Keep saved products for a minute at least and a day at most.
+	 *
+	 * @dataProvider cache_times
+	 *
+	 * @param int $requested Seconds in the block's settings.
+	 * @param int $expected Seconds that products should be kept.
+	 * @return void
+	 */
+	public function test_saved_products_expire_within_a_day( $requested, $expected ) {
+		global $wpdb;
+		$this->response = $this->product_response();
+
+		( new ProductRepository() )->get_product_cards( array( 'cacheTtl' => $requested ) + self::ATTRIBUTES );
+
+		$expires = (int) $wpdb->get_var( "SELECT option_value FROM {$wpdb->options} WHERE option_name REGEXP '^_transient_timeout_ran_ecwid_shop_teaser_[0-9a-f]{32}$'" );
+		$this->assertEqualsWithDelta( time() + $expected, $expires, 5 );
+	}
+
+	/**
 	 * Unusable Ecwid answers.
 	 *
 	 * @return array<string,array{0:string,1:int}>
