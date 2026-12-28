@@ -25,6 +25,13 @@ final class ProductRepository {
 	const RESPONSE_FIELDS = 'items(id,name,enabled,inStock,defaultDisplayedPriceFormatted,imageUrl,thumbnailUrl,media,url),total,count,offset,limit';
 
 	/**
+	 * How long to use the saved products before asking Ecwid again, in seconds. It's the same for every block.
+	 *
+	 * @var int
+	 */
+	private const FRESH_FOR = 5 * MINUTE_IN_SECONDS;
+
+	/**
 	 * Access to the installed Ecwid plugin, which is asked first.
 	 *
 	 * @var EcwidPluginAdapter
@@ -135,8 +142,7 @@ final class ProductRepository {
 		$products = $this->fetch_product_cards( $query );
 
 		if ( is_array( $products ) ) {
-			$ttl = min( DAY_IN_SECONDS, max( MINUTE_IN_SECONDS, absint( $attributes['cacheTtl'] ?? 300 ) ) );
-			set_transient( $this->fresh_cache_key( $query ), $products, $ttl );
+			set_transient( $this->fresh_cache_key( $query ), $products, self::FRESH_FOR );
 
 			if ( empty( $products ) ) {
 				delete_transient( $this->last_good_cache_key( $query ) );
@@ -423,7 +429,7 @@ final class ProductRepository {
 			// phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- Ecwid API response field.
 			'price'     => isset( $product->defaultDisplayedPriceFormatted ) ? (string) $product->defaultDisplayedPriceFormatted : '',
 			'image_url' => $image_url,
-			'image_alt' => $this->get_product_image_alt( $product, $name ),
+			'image_alt' => $this->get_product_image_alt( $product ),
 			'url'       => $url,
 			'enabled'   => $enabled,
 			'in_stock'  => $in_stock,
@@ -473,10 +479,9 @@ final class ProductRepository {
 	 * Find a description of a product's photo for people who can't see it.
 	 *
 	 * @param object $product Product from Ecwid.
-	 * @param string $fallback Text to use when Ecwid has no description.
-	 * @return string
+	 * @return string Description, or an empty string when Ecwid has none.
 	 */
-	private function get_product_image_alt( $product, string $fallback ): string {
+	private function get_product_image_alt( $product ): string {
 		if ( ! empty( $product->media->images ) && is_array( $product->media->images ) ) {
 			foreach ( $product->media->images as $image ) {
 				if ( ! empty( $image->alt ) && is_string( $image->alt ) ) {
@@ -485,7 +490,7 @@ final class ProductRepository {
 			}
 		}
 
-		return $fallback;
+		return '';
 	}
 
 	/**
@@ -612,8 +617,9 @@ final class ProductRepository {
 
 		$image_alt = sanitize_text_field( (string) ( $product['image_alt'] ?? '' ) );
 
-		if ( '' === $image_alt ) {
-			$image_alt = $name;
+		// The name is next to the photo in the same link, so screen readers would say it twice.
+		if ( $image_alt === $name ) {
+			$image_alt = '';
 		}
 
 		return array(

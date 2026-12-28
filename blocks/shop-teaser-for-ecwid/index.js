@@ -19,6 +19,7 @@ import {
 } from '@wordpress/block-editor';
 import { registerBlockType } from '@wordpress/blocks';
 import {
+	BaseControl,
 	Button,
 	ColorIndicator,
 	ComboboxControl,
@@ -1081,7 +1082,6 @@ function EcwidProductGridEdit(props) {
 				categoryId: attributes.categoryId,
 				limit: attributes.limit || 12,
 				showUnavailable: !!attributes.showUnavailable,
-				cacheTtl: attributes.cacheTtl || 300,
 			},
 		})
 			.then(function (response) {
@@ -1126,7 +1126,6 @@ function EcwidProductGridEdit(props) {
 					categoryId: attributes.categoryId,
 					limit: attributes.limit || 12,
 					showUnavailable: !!attributes.showUnavailable,
-					cacheTtl: attributes.cacheTtl || 300,
 				},
 			})
 				.then(function (response) {
@@ -1166,7 +1165,6 @@ function EcwidProductGridEdit(props) {
 			attributes.categoryId,
 			attributes.limit,
 			attributes.showUnavailable,
-			attributes.cacheTtl,
 			setIsPreviewLoading,
 			setPreviewMessage,
 			setPreviewProducts,
@@ -1225,19 +1223,6 @@ function EcwidProductGridEdit(props) {
 						props.setAttributes({
 							showUnavailable: !attributes.showUnavailable,
 						});
-					},
-				}),
-				el(RangeControl, {
-					label: __(
-						'Keep saved products for (seconds)',
-						'ran-shop-teaser-for-ecwid'
-					),
-					value: attributes.cacheTtl || 300,
-					min: 60,
-					max: 86400,
-					step: 60,
-					onChange(value) {
-						setNumberAttribute('cacheTtl', value);
 					},
 				}),
 				CAN_REFRESH &&
@@ -1583,18 +1568,9 @@ function DisplayToggleControl(props) {
 		'div',
 		{ className: 'ran-shop-teaser-for-ecwid-editor__segmented-field' },
 		el(
-			'p',
-			{
-				className:
-					'components-base-control__label ran-shop-teaser-for-ecwid-editor__control-label',
-			},
-			props.label
-		),
-		el(
 			ToggleGroupControl,
 			{
 				__next40pxDefaultSize: true,
-				hideLabelFromVision: true,
 				isBlock: true,
 				label: props.label,
 				size: '__unstable-large',
@@ -1917,7 +1893,7 @@ function CardWidthControl(props) {
 	return el(
 		'div',
 		{ className: 'ran-shop-teaser-for-ecwid-editor__range-unit-field' },
-		el(FieldControlLabel, { label: props.label }),
+		el(BaseControl.VisualLabel, null, props.label),
 		el(
 			'div',
 			{
@@ -1972,7 +1948,7 @@ function CardGapControl(props) {
 	return el(
 		'div',
 		{ className: 'ran-shop-teaser-for-ecwid-editor__range-unit-field' },
-		el(FieldControlLabel, { label: props.label }),
+		el(BaseControl.VisualLabel, null, props.label),
 		el(
 			'div',
 			{
@@ -2523,18 +2499,9 @@ function TextAlignmentControl(props) {
 		'div',
 		{ className: 'ran-shop-teaser-for-ecwid-editor__typography-field' },
 		el(
-			'p',
-			{
-				className:
-					'components-base-control__label ran-shop-teaser-for-ecwid-editor__control-label',
-			},
-			__('Text alignment', 'ran-shop-teaser-for-ecwid')
-		),
-		el(
 			ToggleGroupControl,
 			{
 				__next40pxDefaultSize: true,
-				hideLabelFromVision: true,
 				isBlock: true,
 				label: __('Text alignment', 'ran-shop-teaser-for-ecwid'),
 				size: '__unstable-large',
@@ -2742,7 +2709,9 @@ function LineHeightField(props) {
 }
 
 /**
- * Show a setting's label in the same style as WordPress's own.
+ * Say which text a setting is for, above WordPress's own label, such as "Font size".
+ *
+ * It isn't in capitals like WordPress's label, so the two don't look like one repeated.
  *
  * @param {Object} props       Component props.
  * @param {string} props.label Visible label.
@@ -2814,7 +2783,7 @@ function ProductCardGrid(props) {
 					},
 					el('img', {
 						src: product.image_url,
-						alt: product.image_alt || product.name,
+						alt: product.image_alt,
 						loading: 'lazy',
 					})
 				),
