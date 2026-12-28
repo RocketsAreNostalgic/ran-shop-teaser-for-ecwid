@@ -77,28 +77,24 @@ final class RestController {
 	 */
 	private static function route_args(): array {
 		return array(
-			'categoryId'            => array(
+			'categoryId'      => array(
 				'type'              => 'integer',
 				'required'          => true,
 				'sanitize_callback' => 'absint',
 			),
-			'limit'                 => array(
+			'limit'           => array(
 				'type'              => 'integer',
 				'default'           => 12,
 				'sanitize_callback' => 'absint',
 			),
-			'showUnavailable'       => array(
+			'showUnavailable' => array(
 				'type'    => 'boolean',
 				'default' => false,
 			),
-			'cacheTtl'              => array(
+			'cacheTtl'        => array(
 				'type'              => 'integer',
 				'default'           => 300,
 				'sanitize_callback' => 'absint',
-			),
-			'staticFallbackEnabled' => array(
-				'type'    => 'boolean',
-				'default' => true,
 			),
 		);
 	}
@@ -155,11 +151,10 @@ final class RestController {
 	 */
 	private static function attributes_from_request( $request ): array {
 		return array(
-			'categoryId'            => $request->get_param( 'categoryId' ),
-			'limit'                 => $request->get_param( 'limit' ),
-			'showUnavailable'       => $request->get_param( 'showUnavailable' ),
-			'cacheTtl'              => $request->get_param( 'cacheTtl' ),
-			'staticFallbackEnabled' => $request->get_param( 'staticFallbackEnabled' ),
+			'categoryId'      => $request->get_param( 'categoryId' ),
+			'limit'           => $request->get_param( 'limit' ),
+			'showUnavailable' => $request->get_param( 'showUnavailable' ),
+			'cacheTtl'        => $request->get_param( 'cacheTtl' ),
 		);
 	}
 
@@ -170,6 +165,10 @@ final class RestController {
 	 * @return \WP_REST_Response
 	 */
 	private static function response_from_result( array $result ): \WP_REST_Response {
+		if ( 'filter-fallback' === $result['source'] ) {
+			$result['message'] .= ' ' . __( 'The products below are backups, supplied by code on your site.', 'ran-shop-teaser-for-ecwid' );
+		}
+
 		return rest_ensure_response(
 			array(
 				'count'    => count( $result['products'] ),

@@ -1184,8 +1184,6 @@ function EcwidProductGridEdit(props) {
 				limit: attributes.limit || 12,
 				showUnavailable: !!attributes.showUnavailable,
 				cacheTtl: attributes.cacheTtl || 300,
-				staticFallbackEnabled:
-					attributes.staticFallbackEnabled !== false,
 			},
 		})
 			.then(function (response) {
@@ -1231,8 +1229,6 @@ function EcwidProductGridEdit(props) {
 					limit: attributes.limit || 12,
 					showUnavailable: !!attributes.showUnavailable,
 					cacheTtl: attributes.cacheTtl || 300,
-					staticFallbackEnabled:
-						attributes.staticFallbackEnabled !== false,
 				},
 			})
 				.then(function (response) {
@@ -1273,7 +1269,6 @@ function EcwidProductGridEdit(props) {
 			attributes.limit,
 			attributes.showUnavailable,
 			attributes.cacheTtl,
-			attributes.staticFallbackEnabled,
 			setIsPreviewLoading,
 			setPreviewMessage,
 			setPreviewProducts,
@@ -1345,23 +1340,6 @@ function EcwidProductGridEdit(props) {
 					step: 60,
 					onChange(value) {
 						setNumberAttribute('cacheTtl', value);
-					},
-				}),
-				el(ToggleControl, {
-					label: __(
-						'Allow backup products',
-						'ran-shop-teaser-for-ecwid'
-					),
-					help: __(
-						'If Ecwid can’t be reached and no products are saved, show products supplied by custom code on your site.',
-						'ran-shop-teaser-for-ecwid'
-					),
-					checked: attributes.staticFallbackEnabled !== false,
-					onChange() {
-						props.setAttributes({
-							staticFallbackEnabled:
-								attributes.staticFallbackEnabled === false,
-						});
 					},
 				}),
 				CAN_REFRESH &&

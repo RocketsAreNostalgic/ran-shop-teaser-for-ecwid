@@ -234,34 +234,208 @@ class RAN_Ecwid_Shop_Teaser_Product_Repository_Test extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Reserve filter-provided products for failures, not for an empty category.
+	 * Supply one backup product, named after the reason, for every category except 8.
+	 *
+	 * @param array<int,array<string,mixed>> $products Backup products.
+	 * @param array<string,mixed>            $query Normalized query.
+	 * @param array<string,mixed>            $attributes Block attributes.
+	 * @param string                         $reason Why the filter is running.
+	 * @return array<int,array<string,mixed>>
+	 */
+	public function backup_products( $products, $query, $attributes, $reason ) {
+		return 8 === $query['category'] ? $products : array(
+			array(
+				'name'      => 'Backup, ' . $reason,
+				'image_url' => 'https://example.com/backup.jpg',
+				'url'       => 'https://example.com/backup/',
+			),
+		);
+	}
+
+	/**
+	 * Ecwid answers that leave the grid empty, and the reason the filter should get.
+	 *
+	 * @return array<string,array{0:string,1:int,2:string}>
+	 */
+	public function empty_grids() {
+		return array(
+			'outage'         => array( '', 503, 'unavailable' ),
+			'empty category' => array( '{"items":[],"total":0}', 200, 'empty' ),
+			'sold out'       => array( '{"items":[{"id":1,"name":"Poster","inStock":false,"imageUrl":"https://example.com/poster.jpg","url":"https://example.com/poster/"}],"total":1}', 200, 'empty' ),
+		);
+	}
+
+	/**
+	 * Show backup products whenever the grid would be empty, and never save them.
+	 *
+	 * @dataProvider empty_grids
+	 *
+	 * @param string $body Response body.
+	 * @param int    $status HTTP status code.
+	 * @param string $reason Expected reason.
+	 * @return void
+	 */
+	public function test_backup_products_fill_an_empty_grid( $body, $status, $reason ) {
+		add_filter( 'ran_ecwid_shop_teaser_static_fallback_products', array( $this, 'backup_products' ), 10, 4 );
+		$repository     = new ProductRepository();
+		$this->response = $this->response( $body, $status );
+
+		// The second answer comes from the saved result of the first.
+		for ( $view = 1; $view <= 2; $view++ ) {
+			$result = $repository->get_product_cards( self::ATTRIBUTES );
+			$this->assertSame( 'filter-fallback', $result['source'] );
+			$this->assertSame( array( 'Backup, ' . $reason ), wp_list_pluck( $result['products'], 'name' ) );
+		}
+
+		$this->assertSame( array(), $repository->get_product_cards( array( 'categoryId' => 8 ) + self::ATTRIBUTES )['products'] );
+
+		remove_filter( 'ran_ecwid_shop_teaser_static_fallback_products', array( $this, 'backup_products' ) );
+		$this->assertSame( array(), $repository->get_product_cards( self::ATTRIBUTES )['products'] );
+
+		add_filter( 'ran_ecwid_shop_teaser_static_fallback_products', array( $this, 'backup_products' ), 10, 4 );
+		$this->response = $this->product_response();
+		$this->assertSame( array( 'Poster' ), wp_list_pluck( $repository->refresh_product_cards( self::ATTRIBUTES )['products'], 'name' ) );
+	}
+
+	/**
+	 * Mistakes that code supplying backup products could make.
+	 *
+	 * @return array<string,array{0:mixed}>
+	 */
+	public function mistakes() {
+		$card = array(
+			'name'      => 'Backup',
+			'image_url' => 'https://example.com/backup.jpg',
+			'url'       => 'https://example.com/backup/',
+		);
+
+		return array(
+			'nothing'           => array( null ),
+			'text'              => array( 'Backup' ),
+			'an object'         => array( (object) $card ),
+			'one bare product'  => array( $card ),
+			'a missing address' => array( array( array_diff_key( $card, array( 'url' => '' ) ) ) ),
+			'a list as a name'  => array( array( array( 'name' => array( 'Backup' ) ) + $card ) ),
+			'disabled'          => array( array( array( 'enabled' => false ) + $card ) ),
+			'an object as name' => array( array( array( 'name' => new stdClass() ) + $card ) ),
+		);
+	}
+
+	/**
+	 * Leave the grid empty when supplied products can't be used.
+	 *
+	 * @dataProvider mistakes
+	 *
+	 * @param mixed $supplied What the code returns.
+	 * @return void
+	 */
+	public function test_unusable_backup_products_leave_the_grid_empty( $supplied ) {
+		add_filter(
+			'ran_ecwid_shop_teaser_static_fallback_products',
+			static function () use ( $supplied ) {
+				return $supplied;
+			}
+		);
+		$this->response = $this->response( '{"items":[],"total":0}' );
+
+		$result = ( new ProductRepository() )->get_product_cards( self::ATTRIBUTES );
+
+		$this->assertSame( array(), $result['products'] );
+		$this->assertStringContainsString( 'no products to show', $result['message'] );
+	}
+
+	/**
+	 * Show no more backup products than the block's limit, without counting ones that can't be used.
 	 *
 	 * @return void
 	 */
-	public function test_empty_category_does_not_show_fallback_products() {
+	public function test_backup_products_respect_the_limit() {
 		add_filter(
 			'ran_ecwid_shop_teaser_static_fallback_products',
 			static function () {
-				return array(
-					array(
-						'id'        => 9,
-						'name'      => 'Fallback',
-						'image_url' => 'https://example.com/fallback.jpg',
-						'url'       => 'https://example.com/fallback/',
-					),
-				);
+				$cards = array( array( 'name' => 'No address' ) );
+
+				for ( $number = 1; $number <= 6; $number++ ) {
+					$cards[] = array(
+						'name'      => 'Backup ' . $number,
+						'image_url' => 'https://example.com/backup.jpg',
+						'url'       => 'https://example.com/backup/',
+					);
+				}
+
+				return $cards;
 			}
 		);
-		$repository = new ProductRepository();
-
 		$this->response = $this->response( '{"items":[],"total":0}' );
-		$empty          = $repository->refresh_product_cards( self::ATTRIBUTES );
-		$this->assertSame( array(), $empty['products'] );
 
-		$this->response = $this->response( '', 503 );
-		$failed         = $repository->refresh_product_cards( self::ATTRIBUTES );
-		$this->assertSame( 'filter-fallback', $failed['source'] );
-		$this->assertSame( array( 'Fallback' ), wp_list_pluck( $failed['products'], 'name' ) );
+		$result = ( new ProductRepository() )->get_product_cards( self::ATTRIBUTES );
+
+		$this->assertSame( array( 'Backup 1', 'Backup 2', 'Backup 3', 'Backup 4' ), wp_list_pluck( $result['products'], 'name' ) );
+	}
+
+	/**
+	 * Never show disabled products, and show sold-out ones only when the block shows unavailable products.
+	 *
+	 * @return void
+	 */
+	public function test_disabled_products_never_show() {
+		$url = '';
+		add_filter(
+			'pre_http_request',
+			static function ( $response, $args, $request_url ) use ( &$url ) {
+				$url = $request_url;
+
+				return $response;
+			},
+			20,
+			3
+		);
+		$items = array();
+
+		foreach ( array( array( 'Off', false, true ), array( 'Off and sold out', false, false ), array( 'Sold out', true, false ), array( 'Poster', true, true ) ) as $index => $product ) {
+			$items[] = array(
+				'id'       => $index + 1,
+				'name'     => $product[0],
+				'enabled'  => $product[1],
+				'inStock'  => $product[2],
+				'imageUrl' => 'https://example.com/poster.jpg',
+				'url'      => 'https://example.com/poster/',
+			);
+		}
+
+		$this->response = $this->response( (string) wp_json_encode( array( 'items' => $items ) ) );
+		$repository     = new ProductRepository();
+
+		$this->assertSame( array( 'Poster' ), wp_list_pluck( $repository->get_product_cards( self::ATTRIBUTES )['products'], 'name' ) );
+
+		$result = $repository->get_product_cards( array( 'showUnavailable' => true ) + self::ATTRIBUTES );
+		$this->assertSame( array( 'Sold out', 'Poster' ), wp_list_pluck( $result['products'], 'name' ) );
+
+		// Ecwid leaves disabled products out itself, so they don't use up the limit.
+		$this->assertStringContainsString( 'enabled=true', $url );
+		$this->assertStringNotContainsString( 'inStock', explode( '&responseFields', $url )[0] );
+	}
+
+	/**
+	 * Show backup products in a block that was saved with the old switch turned off, and say so in the editor.
+	 *
+	 * @return void
+	 */
+	public function test_old_block_shows_backup_products_and_the_editor_says_so() {
+		add_filter( 'ran_ecwid_shop_teaser_static_fallback_products', array( $this, 'backup_products' ), 10, 4 );
+		$this->response = $this->response( '{"items":[],"total":0}' );
+
+		wp_set_current_user( 0 );
+		$html = do_blocks( '<!-- wp:ran/ecwid-shop-teaser {"categoryId":7,"staticFallbackEnabled":false,"fallbackMode":"last-good-cache-static"} /-->' );
+		$this->assertStringContainsString( 'Backup, empty', $html );
+		$this->assertStringNotContainsString( 'supplied by code', $html );
+
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'editor' ) ) );
+		$request = new WP_REST_Request( 'POST', '/ran-ecwid-shop-teaser/v1/ecwid-shop-teaser/preview' );
+		$request->set_param( 'categoryId', 7 );
+		$data = rest_do_request( $request )->get_data();
+		$this->assertSame( 'Backup, empty', $data['products'][0]['name'] );
+		$this->assertStringContainsString( 'supplied by code', $data['message'] );
 	}
 
 	/**

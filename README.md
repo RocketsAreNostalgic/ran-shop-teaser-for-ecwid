@@ -54,18 +54,57 @@ These filters change what the block shows:
 - `ran_ecwid_shop_teaser_query_args`: the category, the number of products, and whether to include unavailable ones.
 - `ran_ecwid_shop_teaser_product_url`: the address that a product links to.
 - `ran_ecwid_shop_teaser_product_card`: a product's details. Return an empty value to leave the product out.
-- `ran_ecwid_shop_teaser_static_fallback_products`: products to show when Ecwid can't be reached and there's no saved copy. Each one is an array with `id`, `name`, `price`, `image_url`, `image_alt`, `url`, `enabled` and `in_stock`. It needs at least a name, an image and a URL.
+- `ran_ecwid_shop_teaser_static_fallback_products`: backup products to show when the block would otherwise be empty. See [Backup products](#backup-products).
 
 Changes from the URL and card filters are saved with the products, so choose **Refresh Ecwid data** after you edit them.
+
+### Backup products
+
+The filter runs for one of two reasons:
+
+- `unavailable`: Ecwid can't be reached, and there are no saved products for the block.
+- `empty`: Ecwid answered, but the category has nothing to show. It may be empty or sold out, for example.
+
+This example leaves category 123 empty, and shows one item everywhere else:
+
+```php
+function example_backup_products( $products, $query, $attributes, $reason ) {
+	if ( 123 === $query['category'] ) {
+		return $products;
+	}
+
+	if ( 'unavailable' === $reason ) {
+		return array(
+			array(
+				'name'      => 'Order by phone',
+				'image_url' => 'https://example.com/images/phone.jpg',
+				'url'       => 'https://example.com/contact/',
+			),
+		);
+	}
+
+	return array(
+		array(
+			'name'      => 'Gift card',
+			'price'     => '$25.00',
+			'image_url' => 'https://example.com/images/gift-card.jpg',
+			'url'       => 'https://example.com/shop/gift-card/',
+		),
+	);
+}
+add_filter( 'ran_ecwid_shop_teaser_static_fallback_products', 'example_backup_products', 10, 4 );
+```
+
+Each product needs a `name`, an `image_url` and a `url`, and is left out without them. You can also set its `id`, `price`, `image_alt`, `enabled` and `in_stock`. A product with `enabled` set to `false` is left out too. The block shows no more than its **Maximum products** setting. Backup products aren't saved, so real ones return as soon as the block gets some from Ecwid. In the editor, a message above the preview says when they're showing.
 
 To style the block in your theme, use the classes that start with `ran-ecwid-shop-teaser`.
 
 ## Limits worth knowing first
 
-- **Products that don't appear:** the block leaves out products without a photo. It also leaves out products that are sold out, unless you turn on **Show unavailable products**. If your Ecwid settings hide sold-out products across the whole shop, they stay hidden here too.
+- **Products that don't appear:** the block leaves out products without a photo, and products that are turned off in Ecwid. It also leaves out products that are sold out, unless you turn on **Show unavailable products**. If your Ecwid settings hide sold-out products across the whole shop, they stay hidden here too.
 - **Choosing products:** you choose a category, not single products. Each block has one category, and a page can have more than one block.
 - **No shop pages:** the block doesn't add a shop page, a cart or a checkout. Ecwid still does all of that.
-- **If Ecwid can't be reached:** visitors see the last products the block loaded, for up to a week. After that, or if nothing was saved, they see nothing. They never see an error, but people who can edit posts see a message that says why the block is empty.
+- **If Ecwid can't be reached:** visitors see the last products the block loaded, for up to a week. After that, or if nothing was saved, they see nothing, unless your code supplies [backup products](#backup-products). They never see an error, but people who can edit posts see a message that says why the block is empty.
 - **On multisite:** each site shows products from the shop in its own Ecwid settings.
 - **Deleting the plugin:** the products disappear from your pages, and your shop doesn't change. The plugin has no settings to remove, and its saved copies expire by themselves.
 - **Privacy:** your site sends Ecwid your store ID, your API token, the category, how many products to show and the address of your shop page. When you edit the block, it also asks for the names of your categories. It doesn't send anything about your visitors, and it never shows them the token. Product photos load straight from the address Ecwid gives for each one, so each visitor's browser contacts that server, which can see their IP address. You're responsible for your own Ecwid account and for telling your visitors about this. See Ecwid's [terms of service](https://www.ecwid.com/terms-of-service) and [privacy policy](https://www.ecwid.com/privacy-policy).

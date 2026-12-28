@@ -31,14 +31,6 @@
       "type": "number",
       "default": 300
     },
-    "staticFallbackEnabled": {
-      "type": "boolean",
-      "default": true
-    },
-    "fallbackMode": {
-      "type": "string",
-      "default": "last-good-cache-static"
-    },
     "gridGap": {
       "type": "number",
       "default": 1.5
