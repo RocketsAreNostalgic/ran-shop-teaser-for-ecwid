@@ -113,7 +113,7 @@ class PHPQualityContract(unittest.TestCase):
             finally:
                 path.write_bytes(original_bytes)
 
-        template = self.root / "blocks/ecwid-shop-teaser/render.php"
+        template = self.root / "blocks/shop-teaser-for-ecwid/render.php"
         template.write_text(template.read_text() + "\necho $attributes['unsafe'];\n")
         invalid = standards("phpcs", "--report=json")
         self.assertNotEqual(0, invalid.returncode)

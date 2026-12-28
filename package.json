@@ -2,7 +2,7 @@
 	"name": "ran-shop-teaser-for-ecwid",
 	"version": "1.3.2",
 	"private": true,
-	"description": "Standalone dynamic Ecwid shop teaser block for WordPress.",
+	"description": "A WordPress block that shows products from an Ecwid shop.",
 	"author": "Rockets Are Nostalgic",
 	"license": "GPL-2.0-or-later",
 	"keywords": [

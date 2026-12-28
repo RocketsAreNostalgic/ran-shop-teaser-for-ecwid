@@ -84,7 +84,7 @@ It should. It works in the block editor, and doesn't need a block theme.
 
 = Can I use it without the Ecwid plugin? =
 
-Yes, with some code. A developer can supply your store ID and API token with the `ran_ecwid_shop_teaser_store_id` and `ran_ecwid_shop_teaser_token` filters.
+Yes, with some code. A developer can supply your store ID and API token with the `ran_shop_teaser_for_ecwid_store_id` and `ran_shop_teaser_for_ecwid_token` filters.
 
 = Does it work on multisite? =
 
@@ -120,6 +120,7 @@ The block's script is minified. Its [readable source](https://github.com/Rockets
 
 = 1.4.0 =
 
+* **If you have version 1.3.2 or older:** the plugin and its block have new names, so you need to update your saved pages. [Follow these steps](https://github.com/RocketsAreNostalgic/ran-shop-teaser-for-ecwid/blob/main/README.md#update-from-132-or-older), or your products will disappear from them.
 * Choose a category by its name instead of typing its ID. The list includes categories you've hidden in your shop.
 * If everything in a category sells out or is removed, the old products no longer stay on the page.
 * Products that are turned off in Ecwid never show, even if you turn on **Show unavailable products**. Before, they could show as "Unavailable", and take the place of products people can buy.

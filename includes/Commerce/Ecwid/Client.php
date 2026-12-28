@@ -2,10 +2,10 @@
 /**
  * Direct requests to the Ecwid REST API.
  *
- * @package RAN_Ecwid_Shop_Teaser
+ * @package RAN_Shop_Teaser_For_Ecwid
  */
 
-namespace RAN\EcwidShopTeaser\Commerce\Ecwid;
+namespace RAN\ShopTeaserForEcwid\Commerce\Ecwid;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -75,9 +75,9 @@ final class Client {
 
 		if ( 0 >= $store_id || '' === $token ) {
 			return new \WP_Error(
-				'ran_ecwid_shop_teaser_missing_credentials',
+				'ran_shop_teaser_for_ecwid_missing_credentials',
 				__(
-					'Activate and configure the official Ecwid plugin, or provide an Ecwid store ID and API token through the ran_ecwid_shop_teaser_store_id and ran_ecwid_shop_teaser_token filters.',
+					'Activate and configure the official Ecwid plugin, or provide an Ecwid store ID and API token through the ran_shop_teaser_for_ecwid_store_id and ran_shop_teaser_for_ecwid_token filters.',
 					'ran-shop-teaser-for-ecwid'
 				),
 				array( 'status' => 409 )
@@ -118,7 +118,7 @@ final class Client {
 
 		if ( 200 !== $status_code ) {
 			return new \WP_Error(
-				'ran_ecwid_shop_teaser_bad_response',
+				'ran_shop_teaser_for_ecwid_bad_response',
 				__( 'Ecwid returned an unexpected response.', 'ran-shop-teaser-for-ecwid' ),
 				array( 'status' => $status_code )
 			);
@@ -127,11 +127,11 @@ final class Client {
 		$data = json_decode( wp_remote_retrieve_body( $response ) );
 
 		if ( ! is_object( $data ) ) {
-			return new \WP_Error( 'ran_ecwid_shop_teaser_bad_json', __( 'Ecwid returned invalid JSON.', 'ran-shop-teaser-for-ecwid' ) );
+			return new \WP_Error( 'ran_shop_teaser_for_ecwid_bad_json', __( 'Ecwid returned invalid JSON.', 'ran-shop-teaser-for-ecwid' ) );
 		}
 
 		if ( ! isset( $data->items ) || ! is_array( $data->items ) ) {
-			return new \WP_Error( 'ran_ecwid_shop_teaser_bad_response', __( 'Ecwid returned an unexpected response.', 'ran-shop-teaser-for-ecwid' ) );
+			return new \WP_Error( 'ran_shop_teaser_for_ecwid_bad_response', __( 'Ecwid returned an unexpected response.', 'ran-shop-teaser-for-ecwid' ) );
 		}
 
 		return $data;

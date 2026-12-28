@@ -2,15 +2,15 @@
 /**
  * Direct Ecwid client tests.
  *
- * @package RAN_Ecwid_Shop_Teaser
+ * @package RAN_Shop_Teaser_For_Ecwid
  */
 
-use RAN\EcwidShopTeaser\Commerce\Ecwid\Client;
+use RAN\ShopTeaserForEcwid\Commerce\Ecwid\Client;
 
 /**
  * Checks what the API client says when it has no credentials.
  */
-class RAN_Ecwid_Shop_Teaser_Ecwid_Client_Test extends WP_UnitTestCase {
+class RAN_Shop_Teaser_For_Ecwid_Ecwid_Client_Test extends WP_UnitTestCase {
 	/**
 	 * Force missing credentials without relying on an installed Ecwid plugin.
 	 *
@@ -35,19 +35,19 @@ class RAN_Ecwid_Shop_Teaser_Ecwid_Client_Test extends WP_UnitTestCase {
 	 * @return void
 	 */
 	public function test_missing_credentials_explains_both_supported_remedies() {
-		add_filter( 'ran_ecwid_shop_teaser_store_id', array( $this, 'missing_store_id' ), PHP_INT_MAX );
-		add_filter( 'ran_ecwid_shop_teaser_token', array( $this, 'missing_token' ), PHP_INT_MAX );
+		add_filter( 'ran_shop_teaser_for_ecwid_store_id', array( $this, 'missing_store_id' ), PHP_INT_MAX );
+		add_filter( 'ran_shop_teaser_for_ecwid_token', array( $this, 'missing_token' ), PHP_INT_MAX );
 
 		$result = ( new Client() )->search_products( array() );
 
-		remove_filter( 'ran_ecwid_shop_teaser_store_id', array( $this, 'missing_store_id' ), PHP_INT_MAX );
-		remove_filter( 'ran_ecwid_shop_teaser_token', array( $this, 'missing_token' ), PHP_INT_MAX );
+		remove_filter( 'ran_shop_teaser_for_ecwid_store_id', array( $this, 'missing_store_id' ), PHP_INT_MAX );
+		remove_filter( 'ran_shop_teaser_for_ecwid_token', array( $this, 'missing_token' ), PHP_INT_MAX );
 
 		$this->assertWPError( $result );
-		$this->assertSame( 'ran_ecwid_shop_teaser_missing_credentials', $result->get_error_code() );
+		$this->assertSame( 'ran_shop_teaser_for_ecwid_missing_credentials', $result->get_error_code() );
 		$this->assertStringContainsString( 'Activate and configure the official Ecwid plugin', $result->get_error_message() );
-		$this->assertStringContainsString( 'ran_ecwid_shop_teaser_store_id', $result->get_error_message() );
-		$this->assertStringContainsString( 'ran_ecwid_shop_teaser_token', $result->get_error_message() );
+		$this->assertStringContainsString( 'ran_shop_teaser_for_ecwid_store_id', $result->get_error_message() );
+		$this->assertStringContainsString( 'ran_shop_teaser_for_ecwid_token', $result->get_error_message() );
 	}
 
 	/**
@@ -58,13 +58,13 @@ class RAN_Ecwid_Shop_Teaser_Ecwid_Client_Test extends WP_UnitTestCase {
 	public function test_requests_refuse_redirects_and_limit_the_wait() {
 		$requests = array();
 		add_filter(
-			'ran_ecwid_shop_teaser_store_id',
+			'ran_shop_teaser_for_ecwid_store_id',
 			static function () {
 				return 123;
 			}
 		);
 		add_filter(
-			'ran_ecwid_shop_teaser_token',
+			'ran_shop_teaser_for_ecwid_token',
 			static function () {
 				return 'test-token';
 			}

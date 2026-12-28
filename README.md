@@ -28,6 +28,36 @@ For example, a museum with a new exhibition might make an Ecwid category for the
 
 The plugin doesn't update itself. To update, upload the ZIP from a newer release the same way, and let WordPress replace the installed version. Your blocks keep their settings.
 
+### Update from 1.3.2 or older
+
+In version 1.4.0, the plugin's folder and its block have new names. WordPress installs it next to the old version instead of replacing it, and pages that still use the old block name show no products once the old version is gone. You need [WP-CLI](https://wp-cli.org/) for these steps:
+
+1. Back up your database.
+2. See how many places use the block. This doesn't change anything:
+
+    ```sh
+    wp search-replace 'wp:ran/ecwid-shop-teaser' 'wp:ran/shop-teaser-for-ecwid' --dry-run
+    ```
+
+3. If your site has code or CSS for the block, add the new names next to the old ones, so both versions work:
+
+    - **Filters:** `ran_ecwid_shop_teaser_` is now `ran_shop_teaser_for_ecwid_`. The one that ended in `static_fallback_products` now ends in `backup_products`.
+    - **CSS classes and variables:** `ran-ecwid-shop-teaser` is now `ran-shop-teaser-for-ecwid`.
+    - **Block name:** `ran/ecwid-shop-teaser` is now `ran/shop-teaser-for-ecwid`. This matters if your code lists the blocks people can use.
+
+4. Install and activate the new version. Leave the old one active for now, so your products stay on the page.
+5. Change the name in your posts, pages, patterns, templates and widgets. If your theme's own files use the block, change it there too:
+
+    ```sh
+    wp search-replace 'wp:ran/ecwid-shop-teaser' 'wp:ran/shop-teaser-for-ecwid'
+    ```
+
+6. Deactivate and delete the old version, **RAN Ecwid Shop Teaser**.
+7. Remove the old names from your code and CSS.
+8. Run `wp cache flush`, then clear your page cache if you have one.
+
+On multisite, add `--network` to both `search-replace` commands.
+
 ## Use
 
 1. Edit a page or post, and add the **RAN Shop Teaser for Ecwid** block from the Widgets section.
@@ -45,16 +75,16 @@ Your site keeps a copy of your products, so it can take about an hour to notice 
 You can use the block without the Ecwid plugin by supplying the store ID and API token in code. Keep the token out of your theme, for example in a constant in `wp-config.php`:
 
 ```php
-add_filter( 'ran_ecwid_shop_teaser_store_id', fn() => 1234567 );
-add_filter( 'ran_ecwid_shop_teaser_token', fn() => MY_ECWID_TOKEN );
+add_filter( 'ran_shop_teaser_for_ecwid_store_id', fn() => 1234567 );
+add_filter( 'ran_shop_teaser_for_ecwid_token', fn() => MY_ECWID_TOKEN );
 ```
 
 These filters change what the block shows:
 
-- `ran_ecwid_shop_teaser_query_args`: the category, the number of products, and whether to include unavailable ones.
-- `ran_ecwid_shop_teaser_product_url`: the address that a product links to.
-- `ran_ecwid_shop_teaser_product_card`: a product's details. Return an empty value to leave the product out.
-- `ran_ecwid_shop_teaser_static_fallback_products`: backup products to show when the block would otherwise be empty. See [Backup products](#backup-products).
+- `ran_shop_teaser_for_ecwid_query_args`: the category, the number of products, and whether to include unavailable ones.
+- `ran_shop_teaser_for_ecwid_product_url`: the address that a product links to.
+- `ran_shop_teaser_for_ecwid_product_card`: a product's details. Return an empty value to leave the product out.
+- `ran_shop_teaser_for_ecwid_backup_products`: backup products to show when the block would otherwise be empty. See [Backup products](#backup-products).
 
 Changes from the URL and card filters are saved with the products, so choose **Refresh Ecwid data** after you edit them.
 
@@ -92,12 +122,12 @@ function example_backup_products( $products, $query, $attributes, $reason ) {
 		),
 	);
 }
-add_filter( 'ran_ecwid_shop_teaser_static_fallback_products', 'example_backup_products', 10, 4 );
+add_filter( 'ran_shop_teaser_for_ecwid_backup_products', 'example_backup_products', 10, 4 );
 ```
 
-Each product needs a `name`, an `image_url` and a `url`, and is left out without them. You can also set its `id`, `price`, `image_alt`, `enabled` and `in_stock`. A product with `enabled` set to `false` is left out too. The block shows no more than its **Maximum products** setting. Backup products aren't saved, so real ones return as soon as the block gets some from Ecwid. In the editor, a message above the preview says when they're showing.
+Each product needs a `name`, an `image_url` and a `url`, and is left out without them. You can also set its `id`, `price`, `image_alt`, `enabled` and `in_stock`. A product with `enabled` set to `false` is left out too. The block shows no more than its **Maximum products** setting. Backup products aren't saved, so real ones return as soon as the block gets some from Ecwid. The filter runs on every page view while the block would be empty, so keep its code quick. In the editor, a message above the preview says when they're showing.
 
-To style the block in your theme, use the classes that start with `ran-ecwid-shop-teaser`.
+To style the block in your theme, use the classes that start with `ran-shop-teaser-for-ecwid`.
 
 ## Limits worth knowing first
 

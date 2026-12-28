@@ -15,7 +15,7 @@
  * License: GPL-2.0-or-later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
  *
- * @package RAN_Ecwid_Shop_Teaser
+ * @package RAN_Shop_Teaser_For_Ecwid
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -23,20 +23,20 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 // x-release-please-start-version.
-define( 'RAN_ECWID_SHOP_TEASER_VERSION', '1.3.2' );
+define( 'RAN_SHOP_TEASER_FOR_ECWID_VERSION', '1.3.2' );
 // x-release-please-end.
-define( 'RAN_ECWID_SHOP_TEASER_PLUGIN_FILE', __FILE__ );
-define( 'RAN_ECWID_SHOP_TEASER_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
-define( 'RAN_ECWID_SHOP_TEASER_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
+define( 'RAN_SHOP_TEASER_FOR_ECWID_PLUGIN_FILE', __FILE__ );
+define( 'RAN_SHOP_TEASER_FOR_ECWID_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
+define( 'RAN_SHOP_TEASER_FOR_ECWID_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 
-require_once RAN_ECWID_SHOP_TEASER_PLUGIN_DIR . 'includes/Blocks.php';
-require_once RAN_ECWID_SHOP_TEASER_PLUGIN_DIR . 'includes/Commerce/Ecwid/EcwidPluginAdapter.php';
-require_once RAN_ECWID_SHOP_TEASER_PLUGIN_DIR . 'includes/Commerce/Ecwid/Credentials.php';
-require_once RAN_ECWID_SHOP_TEASER_PLUGIN_DIR . 'includes/Commerce/Ecwid/Client.php';
-require_once RAN_ECWID_SHOP_TEASER_PLUGIN_DIR . 'includes/Commerce/Ecwid/CategoryRepository.php';
-require_once RAN_ECWID_SHOP_TEASER_PLUGIN_DIR . 'includes/Commerce/Ecwid/ProductRepository.php';
-require_once RAN_ECWID_SHOP_TEASER_PLUGIN_DIR . 'includes/Commerce/Ecwid/RestController.php';
-require_once RAN_ECWID_SHOP_TEASER_PLUGIN_DIR . 'includes/Commerce/Rendering/EcwidProductGrid.php';
+require_once RAN_SHOP_TEASER_FOR_ECWID_PLUGIN_DIR . 'includes/Blocks.php';
+require_once RAN_SHOP_TEASER_FOR_ECWID_PLUGIN_DIR . 'includes/Commerce/Ecwid/EcwidPluginAdapter.php';
+require_once RAN_SHOP_TEASER_FOR_ECWID_PLUGIN_DIR . 'includes/Commerce/Ecwid/Credentials.php';
+require_once RAN_SHOP_TEASER_FOR_ECWID_PLUGIN_DIR . 'includes/Commerce/Ecwid/Client.php';
+require_once RAN_SHOP_TEASER_FOR_ECWID_PLUGIN_DIR . 'includes/Commerce/Ecwid/CategoryRepository.php';
+require_once RAN_SHOP_TEASER_FOR_ECWID_PLUGIN_DIR . 'includes/Commerce/Ecwid/ProductRepository.php';
+require_once RAN_SHOP_TEASER_FOR_ECWID_PLUGIN_DIR . 'includes/Commerce/Ecwid/RestController.php';
+require_once RAN_SHOP_TEASER_FOR_ECWID_PLUGIN_DIR . 'includes/Commerce/Rendering/EcwidProductGrid.php';
 
-add_action( 'init', array( \RAN\EcwidShopTeaser\Blocks::class, 'register' ) );
-add_action( 'rest_api_init', array( \RAN\EcwidShopTeaser\Commerce\Ecwid\RestController::class, 'register' ) );
+add_action( 'init', array( \RAN\ShopTeaserForEcwid\Blocks::class, 'register' ) );
+add_action( 'rest_api_init', array( \RAN\ShopTeaserForEcwid\Commerce\Ecwid\RestController::class, 'register' ) );

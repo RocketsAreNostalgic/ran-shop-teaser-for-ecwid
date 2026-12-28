@@ -2,10 +2,10 @@
 /**
  * Ecwid credential access.
  *
- * @package RAN_Ecwid_Shop_Teaser
+ * @package RAN_Shop_Teaser_For_Ecwid
  */
 
-namespace RAN\EcwidShopTeaser\Commerce\Ecwid;
+namespace RAN\ShopTeaserForEcwid\Commerce\Ecwid;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -48,7 +48,7 @@ final class Credentials {
 		 * @param int                $store_id Resolved Ecwid store ID.
 		 * @param EcwidPluginAdapter $adapter Ecwid plugin adapter.
 		 */
-		return absint( apply_filters( 'ran_ecwid_shop_teaser_store_id', $store_id, $this->adapter ) );
+		return absint( apply_filters( 'ran_shop_teaser_for_ecwid_store_id', $store_id, $this->adapter ) );
 	}
 
 	/**
@@ -68,7 +68,7 @@ final class Credentials {
 		 * @param string             $token Resolved Ecwid API token.
 		 * @param EcwidPluginAdapter $adapter Ecwid plugin adapter.
 		 */
-		$token = apply_filters( 'ran_ecwid_shop_teaser_token', $token, $this->adapter );
+		$token = apply_filters( 'ran_shop_teaser_for_ecwid_token', $token, $this->adapter );
 
 		return is_string( $token ) ? $token : '';
 	}

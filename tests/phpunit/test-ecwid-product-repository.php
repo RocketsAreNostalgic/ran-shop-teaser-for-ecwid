@@ -2,17 +2,17 @@
 /**
  * Product repository caching and fallback tests.
  *
- * @package RAN_Ecwid_Shop_Teaser
+ * @package RAN_Shop_Teaser_For_Ecwid
  */
 
-use RAN\EcwidShopTeaser\Commerce\Ecwid\ProductRepository;
+use RAN\ShopTeaserForEcwid\Commerce\Ecwid\ProductRepository;
 
-require_once dirname( __DIR__ ) . '/stubs/class-ran-ecwid-shop-teaser-fake-ecwid-api.php';
+require_once dirname( __DIR__ ) . '/stubs/class-ran-shop-teaser-for-ecwid-fake-ecwid-api.php';
 
 /**
  * Checks caching, fallbacks and empty categories against stand-in Ecwid answers.
  */
-class RAN_Ecwid_Shop_Teaser_Product_Repository_Test extends WP_UnitTestCase {
+class RAN_Shop_Teaser_For_Ecwid_Product_Repository_Test extends WP_UnitTestCase {
 	const ATTRIBUTES = array(
 		'categoryId' => 7,
 		'limit'      => 4,
@@ -21,7 +21,7 @@ class RAN_Ecwid_Shop_Teaser_Product_Repository_Test extends WP_UnitTestCase {
 	/**
 	 * Response returned for Ecwid product requests.
 	 *
-	 * @var array<string,mixed>
+	 * @var array<string,mixed>|WP_Error
 	 */
 	private $response;
 
@@ -34,21 +34,21 @@ class RAN_Ecwid_Shop_Teaser_Product_Repository_Test extends WP_UnitTestCase {
 		parent::set_up();
 
 		if ( ! class_exists( 'Ecwid_Api_V3' ) ) {
-			class_alias( RAN_Ecwid_Shop_Teaser_Fake_Ecwid_Api::class, 'Ecwid_Api_V3' );
-			class_alias( RAN_Ecwid_Shop_Teaser_Fake_Ecwid_Api::class, 'EcwidPlatform' );
+			class_alias( RAN_Shop_Teaser_For_Ecwid_Fake_Ecwid_Api::class, 'Ecwid_Api_V3' );
+			class_alias( RAN_Shop_Teaser_For_Ecwid_Fake_Ecwid_Api::class, 'EcwidPlatform' );
 		}
 
-		RAN_Ecwid_Shop_Teaser_Fake_Ecwid_Api::$result        = false;
-		RAN_Ecwid_Shop_Teaser_Fake_Ecwid_Api::$latest_result = null;
+		RAN_Shop_Teaser_For_Ecwid_Fake_Ecwid_Api::$result        = false;
+		RAN_Shop_Teaser_For_Ecwid_Fake_Ecwid_Api::$latest_result = null;
 
 		add_filter(
-			'ran_ecwid_shop_teaser_store_id',
+			'ran_shop_teaser_for_ecwid_store_id',
 			static function () {
 				return 123;
 			}
 		);
 		add_filter(
-			'ran_ecwid_shop_teaser_token',
+			'ran_shop_teaser_for_ecwid_token',
 			static function () {
 				return 'test-token';
 			}
@@ -174,29 +174,8 @@ class RAN_Ecwid_Shop_Teaser_Product_Repository_Test extends WP_UnitTestCase {
 
 		( new ProductRepository() )->get_product_cards( array( 'cacheTtl' => $requested ) + self::ATTRIBUTES );
 
-		$expires = (int) $wpdb->get_var( "SELECT option_value FROM {$wpdb->options} WHERE option_name REGEXP '^_transient_timeout_ran_ecwid_shop_teaser_fresh_[0-9a-f]{32}$'" );
+		$expires = (int) $wpdb->get_var( "SELECT option_value FROM {$wpdb->options} WHERE option_name REGEXP '^_transient_timeout_ran_shop_teaser_for_ecwid_fresh_[0-9a-f]{32}$'" );
 		$this->assertEqualsWithDelta( time() + $expected, $expires, 5 );
-	}
-
-	/**
-	 * Load products again instead of using a copy saved under the earlier name.
-	 *
-	 * @return void
-	 */
-	public function test_products_saved_under_the_earlier_name_are_not_used() {
-		$query = array(
-			'store_id'         => 123,
-			'category'         => 7,
-			'limit'            => 4,
-			'show_unavailable' => false,
-		);
-		set_transient( 'ran_ecwid_shop_teaser_' . md5( (string) wp_json_encode( $query ) ), array( array( 'name' => 'Old poster' ) ), DAY_IN_SECONDS );
-		$this->response = $this->product_response();
-
-		$result = ( new ProductRepository() )->get_product_cards( self::ATTRIBUTES );
-
-		$this->assertSame( 'ecwid', $result['source'] );
-		$this->assertSame( 'Poster', $result['products'][0]['name'] );
 	}
 
 	/**
@@ -276,23 +255,23 @@ class RAN_Ecwid_Shop_Teaser_Product_Repository_Test extends WP_UnitTestCase {
 	 * @return void
 	 */
 	public function test_backup_products_fill_an_empty_grid( $body, $status, $reason ) {
-		add_filter( 'ran_ecwid_shop_teaser_static_fallback_products', array( $this, 'backup_products' ), 10, 4 );
+		add_filter( 'ran_shop_teaser_for_ecwid_backup_products', array( $this, 'backup_products' ), 10, 4 );
 		$repository     = new ProductRepository();
 		$this->response = $this->response( $body, $status );
 
 		// The second answer comes from the saved result of the first.
 		for ( $view = 1; $view <= 2; $view++ ) {
 			$result = $repository->get_product_cards( self::ATTRIBUTES );
-			$this->assertSame( 'filter-fallback', $result['source'] );
+			$this->assertSame( 'backup-products', $result['source'] );
 			$this->assertSame( array( 'Backup, ' . $reason ), wp_list_pluck( $result['products'], 'name' ) );
 		}
 
 		$this->assertSame( array(), $repository->get_product_cards( array( 'categoryId' => 8 ) + self::ATTRIBUTES )['products'] );
 
-		remove_filter( 'ran_ecwid_shop_teaser_static_fallback_products', array( $this, 'backup_products' ) );
+		remove_filter( 'ran_shop_teaser_for_ecwid_backup_products', array( $this, 'backup_products' ) );
 		$this->assertSame( array(), $repository->get_product_cards( self::ATTRIBUTES )['products'] );
 
-		add_filter( 'ran_ecwid_shop_teaser_static_fallback_products', array( $this, 'backup_products' ), 10, 4 );
+		add_filter( 'ran_shop_teaser_for_ecwid_backup_products', array( $this, 'backup_products' ), 10, 4 );
 		$this->response = $this->product_response();
 		$this->assertSame( array( 'Poster' ), wp_list_pluck( $repository->refresh_product_cards( self::ATTRIBUTES )['products'], 'name' ) );
 	}
@@ -331,7 +310,7 @@ class RAN_Ecwid_Shop_Teaser_Product_Repository_Test extends WP_UnitTestCase {
 	 */
 	public function test_unusable_backup_products_leave_the_grid_empty( $supplied ) {
 		add_filter(
-			'ran_ecwid_shop_teaser_static_fallback_products',
+			'ran_shop_teaser_for_ecwid_backup_products',
 			static function () use ( $supplied ) {
 				return $supplied;
 			}
@@ -351,7 +330,7 @@ class RAN_Ecwid_Shop_Teaser_Product_Repository_Test extends WP_UnitTestCase {
 	 */
 	public function test_backup_products_respect_the_limit() {
 		add_filter(
-			'ran_ecwid_shop_teaser_static_fallback_products',
+			'ran_shop_teaser_for_ecwid_backup_products',
 			static function () {
 				$cards = array( array( 'name' => 'No address' ) );
 
@@ -422,20 +401,28 @@ class RAN_Ecwid_Shop_Teaser_Product_Repository_Test extends WP_UnitTestCase {
 	 * @return void
 	 */
 	public function test_old_block_shows_backup_products_and_the_editor_says_so() {
-		add_filter( 'ran_ecwid_shop_teaser_static_fallback_products', array( $this, 'backup_products' ), 10, 4 );
+		add_filter( 'ran_shop_teaser_for_ecwid_backup_products', array( $this, 'backup_products' ), 10, 4 );
 		$this->response = $this->response( '{"items":[],"total":0}' );
 
 		wp_set_current_user( 0 );
-		$html = do_blocks( '<!-- wp:ran/ecwid-shop-teaser {"categoryId":7,"staticFallbackEnabled":false,"fallbackMode":"last-good-cache-static"} /-->' );
+		$html = do_blocks( '<!-- wp:ran/shop-teaser-for-ecwid {"categoryId":7,"staticFallbackEnabled":false,"fallbackMode":"last-good-cache-static"} /-->' );
 		$this->assertStringContainsString( 'Backup, empty', $html );
 		$this->assertStringNotContainsString( 'supplied by code', $html );
 
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'editor' ) ) );
-		$request = new WP_REST_Request( 'POST', '/ran-ecwid-shop-teaser/v1/ecwid-shop-teaser/preview' );
+		$request = new WP_REST_Request( 'POST', '/ran-shop-teaser-for-ecwid/v1/preview' );
 		$request->set_param( 'categoryId', 7 );
 		$data = rest_do_request( $request )->get_data();
 		$this->assertSame( 'Backup, empty', $data['products'][0]['name'] );
-		$this->assertStringContainsString( 'supplied by code', $data['message'] );
+		$this->assertStringStartsWith( 'These products are backups, supplied by code on your site. This category', $data['message'] );
+
+		// With `WP_DEBUG` on, people who can edit posts see the same message on the page.
+		$this->assertStringContainsString( $data['message'], html_entity_decode( do_blocks( '<!-- wp:ran/shop-teaser-for-ecwid {"categoryId":7} /-->' ), ENT_QUOTES ) );
+
+		// WordPress's own errors don't always end with a period, so the reason comes last.
+		$this->response = new WP_Error( 'http_request_failed', 'Connection timed out' );
+		$request->set_param( 'limit', 3 );
+		$this->assertStringEndsWith( 'on your site. Direct Ecwid REST request failed: Connection timed out', rest_do_request( $request )->get_data()['message'] );
 	}
 
 	/**
@@ -467,9 +454,9 @@ class RAN_Ecwid_Shop_Teaser_Product_Repository_Test extends WP_UnitTestCase {
 		$this->response = $this->product_response();
 		$repository->refresh_product_cards( self::ATTRIBUTES );
 
-		add_filter( 'ran_ecwid_shop_teaser_token', '__return_empty_string', 20 );
-		RAN_Ecwid_Shop_Teaser_Fake_Ecwid_Api::$result = json_decode( $answer );
-		$result                                       = $repository->refresh_product_cards( self::ATTRIBUTES );
+		add_filter( 'ran_shop_teaser_for_ecwid_token', '__return_empty_string', 20 );
+		RAN_Shop_Teaser_For_Ecwid_Fake_Ecwid_Api::$result = json_decode( $answer );
+		$result = $repository->refresh_product_cards( self::ATTRIBUTES );
 
 		$this->assertSame( $source, $result['source'] );
 		$this->assertCount( 'ecwid' === $source ? 0 : 1, $result['products'] );
@@ -487,8 +474,8 @@ class RAN_Ecwid_Shop_Teaser_Product_Repository_Test extends WP_UnitTestCase {
 		$this->response = $this->product_response();
 		$repository->refresh_product_cards( self::ATTRIBUTES );
 
-		$this->response                               = $this->response( '', 503 );
-		RAN_Ecwid_Shop_Teaser_Fake_Ecwid_Api::$result = json_decode( '{"items":[],"total":0}' );
+		$this->response                                   = $this->response( '', 503 );
+		RAN_Shop_Teaser_For_Ecwid_Fake_Ecwid_Api::$result = json_decode( '{"items":[],"total":0}' );
 
 		$this->assertSame( 'last-good-cache', $repository->refresh_product_cards( self::ATTRIBUTES )['source'] );
 	}
@@ -501,9 +488,9 @@ class RAN_Ecwid_Shop_Teaser_Product_Repository_Test extends WP_UnitTestCase {
 	public function test_refresh_replaces_products_saved_by_the_ecwid_plugin() {
 		$product = '{"items":[{"id":1,"name":"%s","imageUrl":"https://example.com/poster.jpg","url":"https://example.com/poster/"}],"total":1}';
 
-		add_filter( 'ran_ecwid_shop_teaser_token', '__return_empty_string', 20 );
-		RAN_Ecwid_Shop_Teaser_Fake_Ecwid_Api::$result        = json_decode( sprintf( $product, 'Old poster' ) );
-		RAN_Ecwid_Shop_Teaser_Fake_Ecwid_Api::$latest_result = json_decode( sprintf( $product, 'New poster' ) );
+		add_filter( 'ran_shop_teaser_for_ecwid_token', '__return_empty_string', 20 );
+		RAN_Shop_Teaser_For_Ecwid_Fake_Ecwid_Api::$result        = json_decode( sprintf( $product, 'Old poster' ) );
+		RAN_Shop_Teaser_For_Ecwid_Fake_Ecwid_Api::$latest_result = json_decode( sprintf( $product, 'New poster' ) );
 		$repository = new ProductRepository();
 
 		$this->assertSame( 'Old poster', $repository->get_product_cards( self::ATTRIBUTES )['products'][0]['name'] );
@@ -520,12 +507,12 @@ class RAN_Ecwid_Shop_Teaser_Product_Repository_Test extends WP_UnitTestCase {
 		$repository     = new ProductRepository();
 
 		$repository->refresh_product_cards( self::ATTRIBUTES );
-		$this->assertSame( 3, RAN_Ecwid_Shop_Teaser_Fake_Ecwid_Api::$timeout );
+		$this->assertSame( 3, RAN_Shop_Teaser_For_Ecwid_Fake_Ecwid_Api::$timeout );
 		$this->assertFalse( has_filter( 'http_request_args' ) );
 
 		set_current_screen( 'edit-post' );
 		$repository->refresh_product_cards( self::ATTRIBUTES );
-		$this->assertSame( 10, RAN_Ecwid_Shop_Teaser_Fake_Ecwid_Api::$timeout );
+		$this->assertSame( 10, RAN_Shop_Teaser_For_Ecwid_Fake_Ecwid_Api::$timeout );
 	}
 
 	/**
@@ -534,7 +521,7 @@ class RAN_Ecwid_Shop_Teaser_Product_Repository_Test extends WP_UnitTestCase {
 	 * @return void
 	 */
 	public function test_unfinished_setup_is_not_reported_as_a_failed_request() {
-		add_filter( 'ran_ecwid_shop_teaser_token', '__return_empty_string', 20 );
+		add_filter( 'ran_shop_teaser_for_ecwid_token', '__return_empty_string', 20 );
 
 		$this->assertStringStartsWith( 'Activate and configure', ( new ProductRepository() )->get_product_cards( self::ATTRIBUTES )['message'] );
 	}
@@ -546,7 +533,7 @@ class RAN_Ecwid_Shop_Teaser_Product_Repository_Test extends WP_UnitTestCase {
 	 */
 	public function test_empty_category_message_is_only_for_editors() {
 		$this->response = $this->response( '{"items":[],"total":0}' );
-		$block          = '<!-- wp:ran/ecwid-shop-teaser {"categoryId":7} /-->';
+		$block          = '<!-- wp:ran/shop-teaser-for-ecwid {"categoryId":7} /-->';
 
 		wp_set_current_user( 0 );
 		$this->assertSame( '', trim( do_blocks( $block ) ) );
