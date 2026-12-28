@@ -165,10 +165,6 @@ final class RestController {
 	 * @return \WP_REST_Response
 	 */
 	private static function response_from_result( array $result ): \WP_REST_Response {
-		if ( 'backup-products' === $result['source'] ) {
-			$result['message'] .= ' ' . __( 'The products below are backups, supplied by code on your site.', 'ran-shop-teaser-for-ecwid' );
-		}
-
 		return rest_ensure_response(
 			array(
 				'count'    => count( $result['products'] ),

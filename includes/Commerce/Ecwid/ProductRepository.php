@@ -167,18 +167,16 @@ final class ProductRepository {
 	 * @return array{products:array<int,ProductCard>,source:string,message:string} Products, where they came from, and a message for editors.
 	 */
 	private function answer_response( array $products, string $source, array $query, $attributes ): array {
-		$message = '';
-
 		if ( empty( $products ) ) {
-			$message  = __( 'This category has no products to show. Products need a photo, must be turned on in Ecwid, and must be in stock unless you show unavailable products.', 'ran-shop-teaser-for-ecwid' );
-			$products = $this->backup_products( $query, $attributes, 'empty' );
-			$source   = empty( $products ) ? $source : 'backup-products';
+			$message = __( 'This category has no products to show. Products need a photo, must be turned on in Ecwid, and must be in stock unless you show unavailable products.', 'ran-shop-teaser-for-ecwid' );
+
+			return $this->backup_response( $query, $attributes, 'empty', $message, $source );
 		}
 
 		return array(
 			'products' => $products,
 			'source'   => $source,
-			'message'  => $message,
+			'message'  => '',
 		);
 	}
 
@@ -509,11 +507,30 @@ final class ProductRepository {
 			);
 		}
 
-		$backup_products = $this->backup_products( $query, $attributes, 'unavailable' );
+		return $this->backup_response( $query, $attributes, 'unavailable', $message, 'fallback-empty' );
+	}
+
+	/**
+	 * Return backup products when there are any, and tell editors that's what they are.
+	 *
+	 * @param array{store_id:int,category:int,limit:int,show_unavailable:bool} $query Normalized query.
+	 * @param array<string,mixed>                                              $attributes Block attributes.
+	 * @param string                                                           $reason Why they're needed: `unavailable` or `empty`.
+	 * @param string                                                           $message Why the grid would be empty, for editors.
+	 * @param string                                                           $source Source to report when there are no backup products.
+	 * @return array{products:array<int,ProductCard>,source:string,message:string} Products, where they came from, and a message for editors.
+	 */
+	private function backup_response( array $query, $attributes, string $reason, $message, string $source ): array {
+		$products = $this->backup_products( $query, $attributes, $reason );
+
+		if ( ! empty( $products ) ) {
+			$source  = 'backup-products';
+			$message = __( 'These products are backups, supplied by code on your site.', 'ran-shop-teaser-for-ecwid' ) . ' ' . $message;
+		}
 
 		return array(
-			'products' => $backup_products,
-			'source'   => empty( $backup_products ) ? 'fallback-empty' : 'backup-products',
+			'products' => $products,
+			'source'   => $source,
 			'message'  => $message,
 		);
 	}

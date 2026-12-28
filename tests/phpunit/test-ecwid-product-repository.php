@@ -21,7 +21,7 @@ class RAN_Shop_Teaser_For_Ecwid_Product_Repository_Test extends WP_UnitTestCase 
 	/**
 	 * Response returned for Ecwid product requests.
 	 *
-	 * @var array<string,mixed>
+	 * @var array<string,mixed>|WP_Error
 	 */
 	private $response;
 
@@ -435,7 +435,15 @@ class RAN_Shop_Teaser_For_Ecwid_Product_Repository_Test extends WP_UnitTestCase 
 		$request->set_param( 'categoryId', 7 );
 		$data = rest_do_request( $request )->get_data();
 		$this->assertSame( 'Backup, empty', $data['products'][0]['name'] );
-		$this->assertStringContainsString( 'supplied by code', $data['message'] );
+		$this->assertStringStartsWith( 'These products are backups, supplied by code on your site. This category', $data['message'] );
+
+		// With `WP_DEBUG` on, people who can edit posts see the same message on the page.
+		$this->assertStringContainsString( $data['message'], html_entity_decode( do_blocks( '<!-- wp:ran/shop-teaser-for-ecwid {"categoryId":7} /-->' ), ENT_QUOTES ) );
+
+		// WordPress's own errors don't always end with a period, so the reason comes last.
+		$this->response = new WP_Error( 'http_request_failed', 'Connection timed out' );
+		$request->set_param( 'limit', 3 );
+		$this->assertStringEndsWith( 'on your site. Direct Ecwid REST request failed: Connection timed out', rest_do_request( $request )->get_data()['message'] );
 	}
 
 	/**
