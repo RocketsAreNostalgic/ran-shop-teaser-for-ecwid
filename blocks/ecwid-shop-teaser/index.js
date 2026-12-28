@@ -56,8 +56,11 @@ const CAN_REFRESH = !!window.ranEcwidShopTeaser?.canRefresh;
 
 const HEADING_LEVEL_OPTIONS = ['2', '3', '4', '5', '6'].map(function (level) {
 	return {
-		/* translators: %s: Heading level, from 2 to 6. */
-		label: sprintf(__('Heading %s', 'ran-shop-teaser-for-ecwid'), level),
+		label: sprintf(
+			/* translators: %s: Heading level, such as H2. */
+			__('%s heading', 'ran-shop-teaser-for-ecwid'),
+			'H' + level
+		),
 		shortLabel: 'H' + level,
 		value: level,
 	};
@@ -1460,6 +1463,7 @@ function loadCategories() {
  */
 function CategoryControl(props) {
 	const [categories, setCategories] = useState(CAN_REFRESH ? null : []);
+	const [setupMessage, setSetupMessage] = useState('');
 
 	useEffect(function () {
 		if (!CAN_REFRESH) {
@@ -1469,7 +1473,14 @@ function CategoryControl(props) {
 		let isCurrent = true;
 
 		loadCategories()
-			.catch(function () {
+			.catch(function (error) {
+				if (
+					isCurrent &&
+					error?.code === 'ran_ecwid_shop_teaser_missing_credentials'
+				) {
+					setSetupMessage(error.message);
+				}
+
 				return [];
 			})
 			.then(function (loaded) {
@@ -1530,7 +1541,8 @@ function CategoryControl(props) {
 		return el(TextControl, {
 			label: __('Ecwid category ID', 'ran-shop-teaser-for-ecwid'),
 			help: CAN_REFRESH
-				? __(
+				? setupMessage ||
+					__(
 						'Your Ecwid categories could not be listed, so enter the ID instead.',
 						'ran-shop-teaser-for-ecwid'
 					)
