@@ -174,8 +174,29 @@ class RAN_Ecwid_Shop_Teaser_Product_Repository_Test extends WP_UnitTestCase {
 
 		( new ProductRepository() )->get_product_cards( array( 'cacheTtl' => $requested ) + self::ATTRIBUTES );
 
-		$expires = (int) $wpdb->get_var( "SELECT option_value FROM {$wpdb->options} WHERE option_name REGEXP '^_transient_timeout_ran_ecwid_shop_teaser_[0-9a-f]{32}$'" );
+		$expires = (int) $wpdb->get_var( "SELECT option_value FROM {$wpdb->options} WHERE option_name REGEXP '^_transient_timeout_ran_ecwid_shop_teaser_fresh_[0-9a-f]{32}$'" );
 		$this->assertEqualsWithDelta( time() + $expected, $expires, 5 );
+	}
+
+	/**
+	 * Load products again instead of using a copy saved under the earlier name.
+	 *
+	 * @return void
+	 */
+	public function test_products_saved_under_the_earlier_name_are_not_used() {
+		$query = array(
+			'store_id'         => 123,
+			'category'         => 7,
+			'limit'            => 4,
+			'show_unavailable' => false,
+		);
+		set_transient( 'ran_ecwid_shop_teaser_' . md5( (string) wp_json_encode( $query ) ), array( array( 'name' => 'Old poster' ) ), DAY_IN_SECONDS );
+		$this->response = $this->product_response();
+
+		$result = ( new ProductRepository() )->get_product_cards( self::ATTRIBUTES );
+
+		$this->assertSame( 'ecwid', $result['source'] );
+		$this->assertSame( 'Poster', $result['products'][0]['name'] );
 	}
 
 	/**
