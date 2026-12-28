@@ -95,7 +95,7 @@ function example_backup_products( $products, $query, $attributes, $reason ) {
 add_filter( 'ran_shop_teaser_for_ecwid_backup_products', 'example_backup_products', 10, 4 );
 ```
 
-Each product needs a `name`, an `image_url` and a `url`, and is left out without them. You can also set its `id`, `price`, `image_alt`, `enabled` and `in_stock`. A product with `enabled` set to `false` is left out too. The block shows no more than its **Maximum products** setting. Backup products aren't saved, so real ones return as soon as the block gets some from Ecwid. In the editor, a message above the preview says when they're showing.
+Each product needs a `name`, an `image_url` and a `url`, and is left out without them. You can also set its `id`, `price`, `image_alt`, `enabled` and `in_stock`. A product with `enabled` set to `false` is left out too. The block shows no more than its **Maximum products** setting. Backup products aren't saved, so real ones return as soon as the block gets some from Ecwid. The filter runs on every page view while the block would be empty, so keep its code quick. In the editor, a message above the preview says when they're showing.
 
 To style the block in your theme, use the classes that start with `ran-shop-teaser-for-ecwid`.
 
